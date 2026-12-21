@@ -38,6 +38,7 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
 
 ## Informe semanal
 - `.github/workflows/informe.yml` (solo manual) exporta toda la base de Firestore cifrada con el
-  secreto `INFORME_CLAVE` y la deja como artefacto `datos-cifrados` (7 días).
-- Para leerla: `gh run download` y `INFORME_CLAVE=... node sync/descifrar.mjs datos.enc datos.json`.
+  secreto `INFORME_CLAVE` y la guarda en la rama `datos` del repositorio PRIVADO `chamasdiego2-lgtm/Dsb-informes`
+  (secreto `INFORME_TOKEN`; un solo commit que se reemplaza cada vez).
+- Para leerla: clonar la rama `datos` de Dsb-informes y `INFORME_CLAVE=... node sync/descifrar.mjs datos.enc datos.json`.
 - Nunca subir `datos.json` ni la clave al repositorio.

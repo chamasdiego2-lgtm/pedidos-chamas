@@ -1,5 +1,5 @@
 name: Datos para el informe
-# Lo dispara Claude para armar el informe semanal. Deja los datos CIFRADOS como artefacto.
+# Lo dispara Claude para armar el informe semanal. Guarda los datos CIFRADOS en el repositorio PRIVADO Dsb-informes.
 on:
   workflow_dispatch: {}
 permissions:
@@ -21,8 +21,12 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           INFORME_CLAVE: ${{ secrets.INFORME_CLAVE }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: datos-cifrados
-          path: datos.enc
-          retention-days: 7
+      - name: Guardar cifrado en el repositorio privado Dsb-informes
+        env:
+          TOKEN: ${{ secrets.INFORME_TOKEN }}
+        run: |
+          mkdir /tmp/d && cp datos.enc /tmp/d/ && cd /tmp/d
+          git init -q -b datos
+          git -c user.name=informe -c user.email=informe@local add datos.enc
+          git -c user.name=informe -c user.email=informe@local commit -qm "Datos cifrados"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/chamasdiego2-lgtm/Dsb-informes.git" datos
