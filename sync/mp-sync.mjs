@@ -69,6 +69,7 @@ async function main() {
         who: quien,
         desc: p.description || "",
         method: p.payment_method_id || p.payment_type_id || "",
+        to: entra ? "" : String(p.collector_id || ""),
         ts,
       }, { merge: true });
       n++; if (entra) ni++; else no++;
