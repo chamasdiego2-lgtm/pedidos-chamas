@@ -3,7 +3,16 @@ name: Mercado Pago
 on:
   schedule:
     - cron: "23 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: "Desde qué fecha (ISO). Vacío = la de siempre"
+        required: false
+        default: ""
+      solo_contar:
+        description: "si = solo contar, sin guardar"
+        required: false
+        default: "no"
 permissions:
   contents: read
 concurrency:
@@ -26,5 +35,6 @@ jobs:
         env:
           MP_ACCESS_TOKEN: ${{ secrets.MP_ACCESS_TOKEN }}
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
-          MP_DESDE: "2026-12-21T00:00:00-03:00"
+          MP_DESDE: ${{ github.event.inputs.desde || '2026-12-21T00:00:00-03:00' }}
+          MP_SOLO_CONTAR: ${{ github.event.inputs.solo_contar || 'no' }}
           MP_DIAS: "3"

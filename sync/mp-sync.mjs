@@ -12,6 +12,7 @@ if (!TOKEN || !SA) {
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(SA)) });
 const db = admin.firestore();
 const DESDE = Date.parse(process.env.MP_DESDE || "2026-12-21T00:00:00-03:00");
+const SOLO_CONTAR = process.env.MP_SOLO_CONTAR === "si";
 const DIAS = Math.min(30, Math.max(1, parseInt(process.env.MP_DIAS || "3", 10)));
 
 async function mp(path) {
@@ -58,6 +59,7 @@ async function main() {
       const quien = entra
         ? nombre(p.payer) || (p.payer && p.payer.email) || ""
         : nombre(p.collector) || p.statement_descriptor || "";
+      if (SOLO_CONTAR) { n++; if (entra) ni++; else no++; continue; }
       batch.set(db.collection("mp").doc(String(p.id)), {
         dir: entra ? "in" : "out",
         amount: +p.transaction_amount || 0,
@@ -71,9 +73,11 @@ async function main() {
       }, { merge: true });
       n++; if (entra) ni++; else no++;
     }
-    batch.set(est, { last: Date.now(), n, ni, no, error: "" }, { merge: true });
-    await batch.commit();
-    console.log("Listo: " + ni + " entradas y " + no + " salidas revisadas.");
+    if (!SOLO_CONTAR) {
+      batch.set(est, { last: Date.now(), n, ni, no, error: "" }, { merge: true });
+      await batch.commit();
+    }
+    console.log((SOLO_CONTAR ? "Prueba (no se guardó nada): " : "Listo: ") + ni + " entradas y " + no + " salidas revisadas.");
   } catch (e) {
     const msg = String((e && e.message) || "Error").slice(0, 120);
     await est.set({ lastTry: Date.now(), error: msg }, { merge: true });
