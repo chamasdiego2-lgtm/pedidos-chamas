@@ -151,6 +151,7 @@ main{max-width:1180px;padding:20px 32px}
 <button data-t="proveedor"><svg class="ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Proveedores</button>
 <div class="ngrp">Mi plata · finanzas</div>
 <button data-t="caja"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>Caja</button>
+<button data-t="flujo"><svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Próximas 4 semanas</button>
 <button data-t="mp"><svg class="ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="bmp" class="dbadge" hidden>0</span>Conciliación MP</button>
 <button data-t="cuentas"><svg class="ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Deudas con proveedores</button>
 <button data-t="deudas"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/><path d="M15 15h3"/></svg>Préstamos y cuotas</button>
@@ -533,6 +534,50 @@ if(a==="mpven"){mpSave("venta",[]);return true}
 if(a==="mpotro"){mpSave("otro",[["incomes",Object.assign({type:"otro",concept:(x.who||x.desc||"Mercado Pago")},base)]]);return true}
 if(a==="mpign"){mpSave("ignorado",[]);return true}
 return false}
+function vFlujo(){var D=864e5,now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),pm={};P.forEach(function(p){pm[p.id]=p});
+var b=cajaAll(),hoy=0;PAYS.forEach(function(m){hoy+=b[m]});
+var lo=t0-28*D,inn=0,cmv=0,gv=0,pv=0;
+V.forEach(function(s){if(s.canceled||s.ts<lo)return;if(s.pay!=="Cuenta corriente")inn+=cashIn(s);(s.items||[]).forEach(function(i){var p=pm[i.pid];if(p&&p.cost>0)cmv+=i.qty*p.cost})});
+M.forEach(function(m){if(m.ts>=lo&&m.kind==="cliente"&&m.type==="pago"&&!m.adj&&!/^Anulaci/.test(m.concept||""))inn+=m.amount});
+IN.forEach(function(i){if(i.ts>=lo)inn+=+i.amount||0});
+X.forEach(function(x){if(x.ts<lo||x.rem||x.lp||x.cat==="Mercadería")return;var fijo=/^(bg-|gfijo-)/.test(x.id||"")||/\(gasto fijo/.test(x.concept||"");if(fijo)return;if(x.kind==="personal")pv+=x.amount;else gv+=x.amount});
+inn/=4;cmv/=4;gv/=4;pv/=4;
+var W=[];for(var k=0;k<4;k++){var a=k===0?t0:W[k-1].hi,e=new Date(a);var dow=(e.getDay()+6)%7;var hi=k===0?a+(7-dow)*D:a+7*D;W.push({lo:a,hi:hi,f:0,fl:[],c:0,cl:[]})}
+var frac0=(W[0].hi-W[0].lo)/(7*D);
+var put=function(ts,amt,lab,key){for(var k=0;k<W.length;k++)if(ts<W[k].hi){W[k][key]+=amt;W[k][key+"l"].push(lab+" "+mShort(amt));return}};
+var curK=bmKey(now),nxtK=bmShift(curK,1),items=bmItems(curK),nxt=bmItems(nxtK);if(!nxt.length)nxt=items.map(function(x){return {m:nxtK,name:x.name,day:x.day,mes:bMes(x),tipo:bTipo(x),pagado:false}});
+var wlc=bWeeksLeft(curK);
+items.concat(nxt).forEach(function(x){if(bPagado(x))return;var a=bMes(x);if(!a)return;var due=bDue(x);
+if(due!=null){put(Math.max(due,t0),a,x.name,"f")}
+else if(x.m===curK){for(var k=0;k<Math.min(wlc,4);k++){W[k].f+=a/wlc;}W[0].fl.push(x.name+" (repartido)")}
+else{var p=nxtK.split("-");put(new Date(+p[0],+p[1]-1,1).getTime(),a,x.name,"f")}});
+var sinFecha=[];LN.forEach(function(l){var i=lnInfo(l);if(i.done)return;var c=+l.cuota||0;if(!c)return;if(!l.day){sinFecha.push(l.name);return}
+for(var mo=0;mo<2;mo++){var d=new Date(now.getFullYear(),now.getMonth()+mo,1),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),ts=new Date(d.getFullYear(),d.getMonth(),Math.min(+l.day,dim)).getTime();if(mo===0&&i.thisM)continue;if(mo===0&&ts<t0)ts=t0;if(ts<W[3].hi)put(ts,c,"Cuota "+l.name,"c")}});
+var saldo=hoy,minS=Infinity,minK=0;W.forEach(function(w,k){var fr=k===0?frac0:1;w.ini=saldo;w.inn=inn*fr;w.cmv=cmv*fr;w.gv=(gv+pv)*fr;w.fin=w.ini+w.inn-w.cmv-w.gv-w.f-w.c;saldo=w.fin;if(w.fin<minS){minS=w.fin;minK=k}});
+var lab=function(w){var a=new Date(w.lo),z=new Date(w.hi-1);return a.getDate()+"/"+(a.getMonth()+1)+"–"+z.getDate()+"/"+(z.getMonth()+1)};
+var row=function(t,f,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+t+'</td>'+W.map(function(w){var v=f(w);return '<td>'+(typeof v==="string"?v:mShort(v))+'</td>'}).join('')+'</tr>'};
+var h='<h2>Próximas 4 semanas</h2><p class="m">¿Me va a alcanzar la plata? Parte de lo que tenés hoy, suma lo que suele entrar y resta lo que vas a tener que pagar, semana por semana.</p>';
+h+='<div class="card" style="overflow-x:auto"><table class="rt"><tr><th></th>'+W.map(function(w){return '<th>'+lab(w)+'</th>'}).join('')+'</tr>';
+h+=row('Empezás con',function(w){return w.ini});
+h+=row('+ Entra (cobros, promedio)',function(w){return w.inn});
+h+=row('− Reponer mercadería',function(w){return -w.cmv});
+h+=row('− Gastos del día a día',function(w){return -w.gv});
+h+=row('− Gastos fijos',function(w){return -w.f});
+h+=row('− Cuotas',function(w){return -w.c});
+h+=row('<b>= Terminás con</b>',function(w){return '<b class="'+(w.fin>=0?'pos':'neg')+'">'+mShort(w.fin)+'</b>'},'tot');
+h+='</table></div>';
+var det=W.map(function(w,k){var L=w.fl.concat(w.cl);return L.length?'<div class="m"><b>'+lab(w)+':</b> '+esc(L.join(" · "))+'</div>':''}).join('');
+if(det)h+='<details class="card"><summary><b>Qué se paga cada semana</b></summary>'+det+'</details>';
+var pc=0,deb=[];C.forEach(function(c){var d=bal("cliente",c.id);if(d>0){pc+=d;deb.push([c.name,d])}});deb.sort(function(a,b){return b[1]-a[1]});
+var ps=0;S.forEach(function(c){var d=bal("proveedor",c.id);if(d>0)ps+=d});
+if(minS<0)h+='<div class="card" style="border-color:var(--bad,#b4430c)"><b class="neg">Ojo: en la semana del '+lab(W[minK])+' te faltarían '+money(-minS)+'</b><div class="m" style="margin-top:4px">Para cubrirlo: cobrá lo que te deben ('+money(pc)+(deb.length?', empezando por '+esc(deb.slice(0,2).map(function(d){return d[0]}).join(" y ")):'')+'), comprá un poco menos de mercadería esas semanas o pasá algún pago para más adelante.</div></div>';
+else h+='<div class="card" style="border-color:var(--acc)"><b class="pos">Te alcanza</b><div class="m" style="margin-top:4px">Con lo que suele entrar cubrís todo lo que vence. La semana más justa es la del '+lab(W[minK])+', que terminás con '+money(minS)+'.</div></div>';
+var notas=[];if(ps>0)notas.push('Además le debés '+money(ps)+' a proveedores sin fecha de pago: no está en las semanas. Si se lo pagás en este mes, restalo.');
+if(sinFecha.length)notas.push('Préstamos sin día de cuota ('+esc(sinFecha.join(", "))+'): no se cuentan. Cargales la cuota y el día en Préstamos y cuotas.');
+notas.push('Lo que entra y los gastos del día a día salen del promedio de las últimas 4 semanas. Si faltó cargar gastos, la proyección sale más optimista de lo real.');
+h+='<div class="card"><b>Para tener en cuenta</b>'+notas.map(function(n){return '<div class="m" style="margin-top:4px">• '+n+'</div>'}).join('')+'</div>';
+return h}
+
 function mShort(n){var a=Math.abs(n||0),sg=n<0?"-":"";if(a<0.5)return "–";if(a>=1e6)return sg+"$"+(a/1e6).toFixed(2).replace(".",",")+" M";return money(n)}
 function vRes(){var now=new Date(),M3=[],pm={};P.forEach(function(p){pm[p.id]=p});
 for(var k=2;k>=0;k--){var a=new Date(now.getFullYear(),now.getMonth()-k,1),b=new Date(now.getFullYear(),now.getMonth()-k+1,1);M3.push({lo:a.getTime(),hi:b.getTime(),lab:a.toLocaleDateString("es-AR",{month:"short"}).replace(".","")+(k===0?" (en curso)":""),v:0,iv:0,cmv:0,sinc:0,g:{},gt:0,pers:0,ret:0,nx:0})}
@@ -798,7 +843,7 @@ function navTrack(){var k=tab+"|"+PT;if(NK===null){NK=k;return}if(k===NK)return;
 function goBack(){if($("pg")&&$("pg").classList.contains("open")){pgClose();return}if($("dlg")&&$("dlg").classList.contains("open")){sheetClose();return}var p=NAV.pop();if(p){var q=p.split("|");tab=q[0];PT=q[1]||"cargados";NSKIP=true;cq="";render();window.scrollTo(0,0);return}if(tab!=="inicio"){tab="inicio";PT="cargados";NSKIP=true;render();return}toast("Ya estás en el inicio")}
 function render(){
 var a=document.activeElement;if(a&&a.id==="cq")return;if(a&&(a.id==="wmf"||a.id==="wml"||a.id==="wmh"||a.id==="wmt"||a.id==="wmr"))return;if(a&&a.id&&(a.tagName==="INPUT")&&tab!=="pedidos"&&tab!=="proveedor")return;
-navTrack();$("view").innerHTML=({inicio:vInicio,pedidos:vPedidos,proveedor:vProv,clientes:vClientes,cuentas:vCuentas,ventas:vVentas,estadisticas:vEstad,caja:function(){return vFin("caja")},mp:vMp,resultados:vRes,presupuesto:vPres,deudas:vDeudas,vehiculo:vVeh,ganancias:vGan,resumen:vSem,productos:vProd,catalogo:vCat,config:vConfig})[tab]();
+navTrack();$("view").innerHTML=({inicio:vInicio,pedidos:vPedidos,proveedor:vProv,clientes:vClientes,cuentas:vCuentas,ventas:vVentas,estadisticas:vEstad,caja:function(){return vFin("caja")},mp:vMp,resultados:vRes,flujo:vFlujo,presupuesto:vPres,deudas:vDeudas,vehiculo:vVeh,ganancias:vGan,resumen:vSem,productos:vProd,catalogo:vCat,config:vConfig})[tab]();
 if(tab==="clientes"||tab==="cuentas"||(tab==="pedidos"&&PT==="cargados"))applyQ();if(tab==="productos"&&PQ.trim())filterRows($("view"),PQ);
 Array.prototype.forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t===tab)});navZones();var cc0=$("ccnt");if(cc0&&tab==="clientes")cc0.textContent="("+CCN+")";chrome()}
 function navZones(){var el=$("nzs");if(!el)return;var pc={},tot=0;O.forEach(function(o){if(o.status!=="entregado"){var k=o.zone||"Sin zona";pc[k]=(pc[k]||0)+1;tot++}});var zs=zones();Object.keys(pc).forEach(function(k){if(zs.indexOf(k)<0)zs.push(k)});
