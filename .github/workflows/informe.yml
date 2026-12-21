@@ -31,6 +31,7 @@ jobs:
           git -c user.name=informe -c user.email=informe@local commit -qm "Datos cifrados"
           T=$(printf '%s' "$TOKEN" | tr -d '[:space:]')
           if [ -z "$T" ]; then echo "Falta el secreto INFORME_TOKEN"; exit 1; fi
-          echo "Largo del permiso: ${#T} caracteres"
+          echo "Largo del permiso: ${#T} caracteres, empieza con ${T:0:11}"
+          echo "Respuesta de GitHub al permiso: $(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $T" https://api.github.com/repos/chamasdiego2-lgtm/Dsb-informes)"
           AUTH=$(printf 'x-access-token:%s' "$T" | base64 -w0)
           git -c http.extraHeader="Authorization: Basic $AUTH" push -q -f https://github.com/chamasdiego2-lgtm/Dsb-informes.git datos
