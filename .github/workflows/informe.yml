@@ -29,4 +29,8 @@ jobs:
           git init -q -b datos
           git -c user.name=informe -c user.email=informe@local add datos.enc
           git -c user.name=informe -c user.email=informe@local commit -qm "Datos cifrados"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/chamasdiego2-lgtm/Dsb-informes.git" datos
+          T=$(printf '%s' "$TOKEN" | tr -d '[:space:]')
+          if [ -z "$T" ]; then echo "Falta el secreto INFORME_TOKEN"; exit 1; fi
+          echo "Largo del permiso: ${#T} caracteres"
+          AUTH=$(printf 'x-access-token:%s' "$T" | base64 -w0)
+          git -c http.extraHeader="Authorization: Basic $AUTH" push -q -f https://github.com/chamasdiego2-lgtm/Dsb-informes.git datos
