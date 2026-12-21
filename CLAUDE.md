@@ -34,6 +34,8 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
 - Usa los secretos de GitHub `MP_ACCESS_TOKEN` y `FIREBASE_SA` (cuenta de servicio de Firebase).
 - El repositorio y los registros de Actions son públicos: el script nunca imprime montos,
   nombres ni respuestas de Mercado Pago.
+- Corrida manual con coleccion=mphist (y dias, desde): guarda historial en `mphist`, que la app
+  NO muestra ni suma a la caja; sirve solo para analizar (el informe lo exporta).
 - En la app, la sección "Mercado Pago" deja clasificar cada movimiento y "Deshacer" borra lo cargado.
 
 ## Informe semanal

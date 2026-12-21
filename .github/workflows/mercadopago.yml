@@ -13,6 +13,14 @@ on:
         description: "si = solo contar, sin guardar"
         required: false
         default: "no"
+      coleccion:
+        description: "mp = conciliación; mphist = historial aparte, solo para análisis"
+        required: false
+        default: "mp"
+      dias:
+        description: "Cuántos días hacia atrás revisar (máximo 30)"
+        required: false
+        default: "3"
 permissions:
   contents: read
 concurrency:
@@ -37,4 +45,5 @@ jobs:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           MP_DESDE: ${{ github.event.inputs.desde || '2026-12-21T00:00:00-03:00' }}
           MP_SOLO_CONTAR: ${{ github.event.inputs.solo_contar || 'no' }}
-          MP_DIAS: "3"
+          MP_DIAS: ${{ github.event.inputs.dias || '3' }}
+          MP_COLECCION: ${{ github.event.inputs.coleccion || 'mp' }}
