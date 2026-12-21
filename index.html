@@ -493,7 +493,7 @@ var MPLAB={retiro:"Retiro para mí",cliente:"Cobro de cliente",venta:"Venta ya c
 function mpBtn(a,t,x){return '<button class="s" data-a="'+a+'" data-id="'+x.id+'">'+t+'</button>'}
 function vMp(){var L=mpPend().sort(function(a,b){return b.ts-a.ts}),D=MPX.filter(function(x){return x.done}).sort(function(a,b){return (b.doneTs||0)-(a.doneTs||0)}).slice(0,15);
 var last=MPS&&MPS.last?new Date(MPS.last).toLocaleString("es-AR",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):"todavía no";
-var h='<h2>Mercado Pago</h2><p class="m">Lo que entra y sale de tu Mercado Pago aparece acá solo (se revisa cada hora). Tocá qué es cada uno y se carga en la app.</p><p class="m">Última revisión: '+last+(MPS&&MPS.error?' · <b class="neg">No se pudo leer Mercado Pago</b>':'')+'</p>';
+var h='<h2>Mercado Pago</h2><p class="m">Lo que entra y sale de tu Mercado Pago aparece acá solo (se revisa cada 5 minutos). Tocá qué es cada uno y se carga en la app.</p><p class="m">Última revisión: '+last+(MPS&&MPS.error?' · <b class="neg">No se pudo leer Mercado Pago</b>':'')+'</p>';
 if(!L.length)h+='<div class="card"><b>Todo al día</b><div class="m">No hay movimientos nuevos para revisar.</div></div>';
 var RET=mpRet();L.forEach(function(x){var inn=x.dir==="in",esR=!inn&&x.to&&RET.indexOf(x.to)>=0;
 h+='<div class="card"><div class="row sp"><span><b>'+esc(x.who||x.desc||(inn?"Te pagaron":"Pagaste"))+'</b><div class="m">'+dstr(x.ts)+(x.desc&&x.who?' · '+esc(x.desc):'')+'</div></span><b class="'+(inn?'pos':'neg')+'">'+(inn?'+':'−')+money(x.amount)+'</b></div>'+(x.fee>0?'<div class="m">Mercado Pago te cobró '+money(x.fee)+' de comisión: se carga sola como gasto.</div>':'')+

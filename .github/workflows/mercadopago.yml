@@ -1,8 +1,8 @@
 name: Mercado Pago
-# Trae los movimientos de Mercado Pago a la app cada hora.
+# Trae los movimientos de Mercado Pago a la app cada 5 minutos.
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       desde:

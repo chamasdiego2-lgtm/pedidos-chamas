@@ -29,7 +29,7 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
 - Los datos viven en Firebase (proyecto dsb-pedidos-c6871), no en el repositorio.
 
 ## Mercado Pago
-- `.github/workflows/mercadopago.yml` corre cada hora `sync/mp-sync.mjs`, que lee los pagos
+- `.github/workflows/mercadopago.yml` corre cada 5 minutos `sync/mp-sync.mjs`, que lee los pagos
   de Mercado Pago y los guarda en Firestore (colección `mp`; estado en `mpsync/estado`).
 - Usa los secretos de GitHub `MP_ACCESS_TOKEN` y `FIREBASE_SA` (cuenta de servicio de Firebase).
 - El repositorio y los registros de Actions son públicos: el script nunca imprime montos,
