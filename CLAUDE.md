@@ -42,3 +42,10 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
   (secreto `INFORME_TOKEN`; un solo commit que se reemplaza cada vez).
 - Para leerla: clonar la rama `datos` de Dsb-informes y `INFORME_CLAVE=... node sync/descifrar.mjs datos.enc datos.json`.
 - Nunca subir `datos.json` ni la clave al repositorio.
+
+## Cargar datos (Claude)
+- Para cargar registros en la base sin pedirle archivos a Diego: armar un JSON
+  `{colecciones:{nombre:[{id,...}]}, borrar:["coleccion/id"]}`, cifrarlo con
+  `INFORME_CLAVE=... node sync/cifrar.mjs x.json importar.enc`, subirlo (un solo commit) a la rama
+  `importar` del repositorio PRIVADO Dsb-informes y disparar `.github/workflows/importar.yml`.
+- Usar ids propios y descriptivos, así una segunda carga reemplaza y no duplica.

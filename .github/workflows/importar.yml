@@ -1,0 +1,33 @@
+name: Cargar datos
+# Lo dispara Claude: carga en la base los registros cifrados de la rama "importar" del repositorio PRIVADO Dsb-informes.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: importar
+  cancel-in-progress: false
+jobs:
+  cargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: sync
+        run: npm install --no-audit --no-fund --silent
+      - name: Bajar lo que hay que cargar
+        env:
+          TOKEN: ${{ secrets.INFORME_TOKEN }}
+        run: |
+          T=$(printf '%s' "$TOKEN" | tr -d '[:space:]')
+          AUTH=$(printf 'x-access-token:%s' "$T" | base64 -w0)
+          git -c http.extraHeader="Authorization: Basic $AUTH" clone -q --depth 1 -b importar https://github.com/chamasdiego2-lgtm/Dsb-informes.git /tmp/imp
+      - name: Cargar
+        run: node sync/importar.mjs /tmp/imp/importar.enc
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          INFORME_CLAVE: ${{ secrets.INFORME_CLAVE }}
