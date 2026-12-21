@@ -495,7 +495,7 @@ $("status").textContent="Restaurando... "+i+" de "+jobs.length;
 Promise.all(part.map(function(t){return db.collection(t[0]).doc(t[1]).set(t[2]).catch(function(){errs++})})).then(function(){i+=25;next()})}next()};
 rd.readAsText(f)};inp.click()}
 var MPX=[],MPS=null,MPCUR=null;
-function mpPend(){return MPX.filter(function(x){return !x.done&&x.status==="approved"})}
+function mpPend(){return MPX.filter(function(x){return !x.done&&(x.status==="approved"||x.status==="authorized")})}
 function mpBadge(){var b=$("bmp");if(!b)return;var n=mpPend().length;b.textContent=n;b.hidden=!n}
 function mpRet(){var d=ST.filter(function(x){return x.id==="mpretiro"})[0];return (d&&d.to)||[]}
 var MPLAB={retiro:"Retiro para mí",cliente:"Cobro de cliente",venta:"Venta ya cargada",otro:"Otro ingreso",negocio:"Gasto del negocio",personal:"Gasto personal",proveedor:"Pago a proveedor",ignorado:"Ignorado"};
@@ -540,8 +540,8 @@ var lo=t0-28*D,inn=0,cmv=0,lmv=0,gv=0,pv=0,isLM=function(n){return /MANCHITA/i.t
 V.forEach(function(s){if(s.canceled||s.ts<lo)return;if(s.pay!=="Cuenta corriente")inn+=cashIn(s);(s.items||[]).forEach(function(i){var p=pm[i.pid];if(p&&p.cost>0){if(isLM(i.name))lmv+=i.qty*p.cost;else cmv+=i.qty*p.cost}})});
 M.forEach(function(m){if(m.ts>=lo&&m.kind==="cliente"&&m.type==="pago"&&!m.adj&&!/^Anulaci/.test(m.concept||""))inn+=m.amount});
 IN.forEach(function(i){if(i.ts>=lo)inn+=+i.amount||0});
-X.forEach(function(x){if(x.ts<lo||x.rem||x.lp||x.cat==="Mercadería")return;var fijo=/^(bg-|gfijo-)/.test(x.id||"")||/\(gasto fijo/.test(x.concept||"");if(fijo)return;if(x.kind==="personal")pv+=x.amount;else gv+=x.amount});
-inn/=4;cmv/=4;lmv/=4;gv/=4;pv/=4;
+var fuel=0;X.forEach(function(x){if(x.ts>=lo&&x.cat==="Combustible")fuel+=x.amount});X.forEach(function(x){if(x.ts<lo||x.rem||x.lp||x.cat==="Mercadería")return;var fijo=/^(bg-|gfijo-)/.test(x.id||"")||/\(gasto fijo/.test(x.concept||"");if(fijo)return;if(x.kind==="personal")pv+=x.amount;else gv+=x.amount});
+inn/=4;cmv/=4;lmv/=4;gv/=4;pv/=4;fuel/=4;var est=ST.filter(function(z){return z.id==="estimados"})[0],fuelE=est&&est.combustible?+est.combustible:120000;var fuelAdd=Math.max(0,fuelE-fuel);gv+=fuelAdd;
 var W=[];for(var k=0;k<4;k++){var a=k===0?t0:W[k-1].hi,e=new Date(a);var dow=(e.getDay()+6)%7;var hi=k===0?a+(7-dow)*D:a+7*D;W.push({lo:a,hi:hi,f:0,fl:[],c:0,cl:[]})}
 var frac0=(W[0].hi-W[0].lo)/(7*D);
 var put=function(ts,amt,lab,key){for(var k=0;k<W.length;k++)if(ts<W[k].hi){W[k][key]+=amt;W[k][key+"l"].push(lab+" "+mShort(amt));return}};
@@ -575,7 +575,7 @@ if(minS<0)h+='<div class="card" style="border-color:var(--bad,#b4430c)"><b class
 else h+='<div class="card" style="border-color:var(--acc)"><b class="pos">Te alcanza</b><div class="m" style="margin-top:4px">Con lo que suele entrar cubrís todo lo que vence. La semana más justa es la del '+lab(W[minK])+', que terminás con '+money(minS)+'.</div></div>';
 var notas=[];if(ps>0)notas.push('Además le debés '+money(ps)+' a proveedores sin fecha de pago: no está en las semanas. Si se lo pagás en este mes, restalo.');
 if(sinFecha.length)notas.push('Préstamos sin día de cuota ('+esc(sinFecha.join(", "))+'): no se cuentan. Cargales la cuota y el día en Préstamos y cuotas.');
-notas.push('Lo que entra y los gastos del día a día salen del promedio de las últimas 4 semanas. Si faltó cargar gastos, la proyección sale más optimista de lo real.');notas.push('La Manchita se paga después de vender: se resta una semana más tarde. No contempla semanas sin trabajar o con la fábrica cerrada: esas semanas entra menos.');
+notas.push('Lo que entra y los gastos del día a día salen del promedio de las últimas 4 semanas. Si faltó cargar gastos, la proyección sale más optimista de lo real.');if(fuelAdd>0)notas.push('Combustible: se usa un estimado de '+money(fuelE)+' por semana, porque todavía no hay suficientes cargas registradas.');notas.push('La Manchita se paga después de vender: se resta una semana más tarde. No contempla semanas sin trabajar o con la fábrica cerrada: esas semanas entra menos.');
 h+='<div class="card"><b>Para tener en cuenta</b>'+notas.map(function(n){return '<div class="m" style="margin-top:4px">• '+n+'</div>'}).join('')+'</div>';
 return h}
 
