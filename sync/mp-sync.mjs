@@ -48,7 +48,7 @@ async function main() {
     for (const p of await buscar({})) todos.set(p.id, p);
     for (const p of await buscar({ "payer.id": String(yo.id) })) todos.set(p.id, p);
 
-    let n = 0;
+    let n = 0, ni = 0, no = 0;
     const batch = db.batch();
     for (const p of todos.values()) {
       const ts = Date.parse(p.date_approved || p.date_created);
@@ -69,11 +69,11 @@ async function main() {
         method: p.payment_method_id || p.payment_type_id || "",
         ts,
       }, { merge: true });
-      n++;
+      n++; if (entra) ni++; else no++;
     }
-    batch.set(est, { last: Date.now(), n, error: "" }, { merge: true });
+    batch.set(est, { last: Date.now(), n, ni, no, error: "" }, { merge: true });
     await batch.commit();
-    console.log("Listo: " + n + " movimientos revisados.");
+    console.log("Listo: " + ni + " entradas y " + no + " salidas revisadas.");
   } catch (e) {
     const msg = String((e && e.message) || "Error").slice(0, 120);
     await est.set({ lastTry: Date.now(), error: msg }, { merge: true });
