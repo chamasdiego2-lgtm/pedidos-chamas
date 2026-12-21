@@ -1,0 +1,28 @@
+name: Datos para el informe
+# Lo dispara Claude para armar el informe semanal. Deja los datos CIFRADOS como artefacto.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: sync
+        run: npm install --no-audit --no-fund --silent
+      - name: Exportar
+        run: node sync/exportar.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          INFORME_CLAVE: ${{ secrets.INFORME_CLAVE }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: datos-cifrados
+          path: datos.enc
+          retention-days: 7

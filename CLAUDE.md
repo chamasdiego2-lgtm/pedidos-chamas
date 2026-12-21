@@ -35,3 +35,9 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
 - El repositorio y los registros de Actions son públicos: el script nunca imprime montos,
   nombres ni respuestas de Mercado Pago.
 - En la app, la sección "Mercado Pago" deja clasificar cada movimiento y "Deshacer" borra lo cargado.
+
+## Informe semanal
+- `.github/workflows/informe.yml` (solo manual) exporta toda la base de Firestore cifrada con el
+  secreto `INFORME_CLAVE` y la deja como artefacto `datos-cifrados` (7 días).
+- Para leerla: `gh run download` y `INFORME_CLAVE=... node sync/descifrar.mjs datos.enc datos.json`.
+- Nunca subir `datos.json` ni la clave al repositorio.
