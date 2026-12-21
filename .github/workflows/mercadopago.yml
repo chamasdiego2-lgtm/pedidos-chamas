@@ -1,0 +1,30 @@
+name: Mercado Pago
+# Trae los movimientos de Mercado Pago a la app cada hora.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: mercadopago
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: sync
+        run: npm install --no-audit --no-fund --silent
+      - name: Sincronizar
+        run: node sync/mp-sync.mjs
+        env:
+          MP_ACCESS_TOKEN: ${{ secrets.MP_ACCESS_TOKEN }}
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MP_DESDE: "2026-12-21T00:00:00-03:00"
+          MP_DIAS: "3"

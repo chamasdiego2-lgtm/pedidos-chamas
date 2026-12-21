@@ -144,6 +144,7 @@ main{max-width:1180px;padding:20px 32px}
 <button data-t="ganancias"><svg class="ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Ganancias</button>
 <button data-t="resumen"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="15" x2="16" y2="15"/></svg>Resumen semanal</button>
 <button data-t="caja"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>Caja</button>
+<button data-t="mp"><svg class="ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="bmp" class="dbadge" hidden>0</span>Mercado Pago</button>
 <button data-t="presupuesto"><svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Presupuesto</button>
 <button data-t="clientes"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Clientes</button>
 <div id="ncs" class="nsub"></div>
@@ -484,6 +485,44 @@ var i=0,errs=0;function next(){var part=jobs.slice(i,i+25);if(!part.length){toas
 $("status").textContent="Restaurando... "+i+" de "+jobs.length;
 Promise.all(part.map(function(t){return db.collection(t[0]).doc(t[1]).set(t[2]).catch(function(){errs++})})).then(function(){i+=25;next()})}next()};
 rd.readAsText(f)};inp.click()}
+var MPX=[],MPS=null,MPCUR=null;
+function mpPend(){return MPX.filter(function(x){return !x.done&&x.status==="approved"})}
+function mpBadge(){var b=$("bmp");if(!b)return;var n=mpPend().length;b.textContent=n;b.hidden=!n}
+var MPLAB={cliente:"Cobro de cliente",venta:"Venta ya cargada",otro:"Otro ingreso",negocio:"Gasto del negocio",personal:"Gasto personal",proveedor:"Pago a proveedor",ignorado:"Ignorado"};
+function mpBtn(a,t,x){return '<button class="s" data-a="'+a+'" data-id="'+x.id+'">'+t+'</button>'}
+function vMp(){var L=mpPend().sort(function(a,b){return b.ts-a.ts}),D=MPX.filter(function(x){return x.done}).sort(function(a,b){return (b.doneTs||0)-(a.doneTs||0)}).slice(0,15);
+var last=MPS&&MPS.last?new Date(MPS.last).toLocaleString("es-AR",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):"todavía no";
+var h='<h2>Mercado Pago</h2><p class="m">Lo que entra y sale de tu Mercado Pago aparece acá solo (se revisa cada hora). Tocá qué es cada uno y se carga en la app.</p><p class="m">Última revisión: '+last+(MPS&&MPS.error?' · <b class="neg">No se pudo leer Mercado Pago</b>':'')+'</p>';
+if(!L.length)h+='<div class="card"><b>Todo al día</b><div class="m">No hay movimientos nuevos para revisar.</div></div>';
+L.forEach(function(x){var inn=x.dir==="in";
+h+='<div class="card"><div class="row sp"><span><b>'+esc(x.who||x.desc||(inn?"Te pagaron":"Pagaste"))+'</b><div class="m">'+dstr(x.ts)+(x.desc&&x.who?' · '+esc(x.desc):'')+'</div></span><b class="'+(inn?'pos':'neg')+'">'+(inn?'+':'−')+money(x.amount)+'</b></div>'+(x.fee>0?'<div class="m">Mercado Pago te cobró '+money(x.fee)+' de comisión: se carga sola como gasto.</div>':'')+
+'<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">'+(inn?mpBtn("mpcli","Cobro de cliente",x)+mpBtn("mpven","Venta ya cargada",x)+mpBtn("mpotro","Otro ingreso",x):mpBtn("mpneg","Gasto del negocio",x)+mpBtn("mppers","Gasto personal",x)+mpBtn("mpprov","Pago a proveedor",x))+mpBtn("mpign","Ignorar",x)+'</div></div>'});
+if(D.length){h+='<h3 style="margin-top:18px">Ya revisados</h3>';D.forEach(function(x){h+='<div class="row sp card"><span>'+esc(x.who||x.desc||"")+'<div class="m">'+dstr(x.ts)+' · '+(MPLAB[x.done]||x.done)+(x.doneName?' · '+esc(x.doneName):'')+'</div></span><span style="text-align:right"><b>'+(x.dir==="in"?'+':'−')+money(x.amount)+'</b><br><button class="s" data-a="mpundo" data-id="'+x.id+'" style="margin-top:4px">Deshacer</button></span></div>'})}
+return h}
+function mpPick(title,opts,ok){sheetOpen('<h2 style="margin-top:0">'+title+'</h2><p class="m">'+esc(MPCUR.who||MPCUR.desc||"")+' · '+money(MPCUR.amount)+'</p><select id="mpsel" style="width:100%;margin:8px 0">'+opts.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join('')+'</select><div class="row"><button class="p" data-a="'+ok+'" style="flex:1">Guardar</button><button class="s" data-a="mpclose">Cancelar</button></div>')}
+function mpSave(kind,recs,name){var x=MPCUR;if(!x)return;var refs=[],k=0;
+if(x.dir==="in"&&x.fee>0&&kind!=="ignorado")recs.push(["expenses",{amount:x.fee,kind:"negocio",cat:"Otros",concept:"Comisión Mercado Pago",pay:"Transferencia",ts:x.ts+1,mp:x.id}]);
+recs.forEach(function(r){var rid="mp"+x.id+"_"+(k++);refs.push([r[0],rid]);db.collection(r[0]).doc(rid).set(r[1]).catch(fail)});
+db.collection("mp").doc(x.id).update({done:kind,doneTs:Date.now(),doneName:name||"",refs:refs.map(function(r){return r[0]+"/"+r[1]})}).catch(fail);
+MPCUR=null;sheetClose();toast(kind==="ignorado"?"Listo, no se cargó nada":"Cargado: "+MPLAB[kind])}
+function mpAct(a,id){
+if(a==="mpclose"){MPCUR=null;sheetClose();return true}
+if(a==="mpundo"){var u=MPX.filter(function(x){return x.id===id})[0];if(!u)return true;if(!confirm("¿Deshacer? Se borra lo que se cargó en la app con este movimiento."))return true;(u.refs||[]).forEach(function(r){var q=r.split("/");db.collection(q[0]).doc(q[1]).delete().catch(fail)});db.collection("mp").doc(id).update({done:"",doneTs:0,doneName:"",refs:[]}).catch(fail);toast("Deshecho");return true}
+if(id)MPCUR=MPX.filter(function(x){return x.id===id})[0]||MPCUR;var x=MPCUR;if(!x)return false;
+var base={amount:x.amount,pay:"Transferencia",ts:x.ts,mp:x.id};
+var sortN=function(L){return L.slice().sort(function(p,q){return (p.name||"").localeCompare(q.name||"","es")}).map(function(c){return [c.id,c.name]})};
+if(a==="mpcli"){mpPick("¿Qué cliente te pagó?",sortN(C),"mpcliok");return true}
+if(a==="mpcliok"){var c=C.filter(function(z){return z.id===$("mpsel").value})[0];if(!c)return true;mpSave("cliente",[["movs",{kind:"cliente",pid:c.id,name:c.name,type:"pago",amount:x.amount,concept:"Pago (Mercado Pago)",pay:"Transferencia",ts:x.ts,mp:x.id}]],c.name);return true}
+if(a==="mpprov"){mpPick("¿A qué proveedor le pagaste?",sortN(S),"mpprovok");return true}
+if(a==="mpprovok"){var s2=S.filter(function(z){return z.id===$("mpsel").value})[0];if(!s2)return true;mpSave("proveedor",[["movs",{kind:"proveedor",pid:s2.id,name:s2.name,type:"pago",amount:x.amount,concept:"Pago (Mercado Pago)",pay:"Transferencia",ts:x.ts,mp:x.id}]],s2.name);return true}
+if(a==="mpneg"){mpPick("Gasto del negocio: ¿de qué?",CATS.map(function(c){return [c,c]}),"mpnegok");return true}
+if(a==="mpnegok"){var cn=$("mpsel").value;mpSave("negocio",[["expenses",Object.assign({kind:"negocio",cat:cn,concept:(x.who||x.desc||"Mercado Pago")},base)]],cn);return true}
+if(a==="mppers"){mpPick("Gasto personal: ¿de qué?",PCATS.map(function(c){return [c,c]}),"mppersok");return true}
+if(a==="mppersok"){var pn=$("mpsel").value;mpSave("personal",[["expenses",Object.assign({kind:"personal",cat:pn,concept:(x.who||x.desc||"Mercado Pago")},base)]],pn);return true}
+if(a==="mpven"){mpSave("venta",[]);return true}
+if(a==="mpotro"){mpSave("otro",[["incomes",Object.assign({type:"otro",concept:(x.who||x.desc||"Mercado Pago")},base)]]);return true}
+if(a==="mpign"){mpSave("ignorado",[]);return true}
+return false}
 function backupCard(){return '<div class="card"><b>Copia de seguridad y Excel</b><div class="m">Descargá tus datos para guardarlos o pasárselos a tu contador. Los Excel se abren con separador de columnas ";".</div><button class="p" data-a="bkp" style="width:100%;margin-top:8px">Copia de seguridad completa</button><button class="s" data-a="rst" style="width:100%;margin-top:8px">Restaurar copia de seguridad</button><div class="row" style="margin-top:8px">'+[["ventas","Ventas"],["gastos","Gastos"],["clientes","Clientes y saldos"],["productos","Productos"],["remitos","Remitos"],["movs","Cuentas corrientes"]].map(function(x){return '<button class="s" data-a="csv" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
 function cierreIni(){var ex=cajaAll()["Efectivo"];sheetOpen('<h2 style="margin-top:0">Cierre de caja</h2><p class="m">Contá la plata en efectivo que tenés ahora.</p><div class="row sp"><span>Efectivo que debería haber</span><b>'+money(ex)+'</b></div><label class="m" for="cc" style="display:block;margin-top:10px">Efectivo que contaste</label><input id="cc" type="number" inputmode="decimal" placeholder="0"><div class="row sp" style="margin-top:8px"><span>Diferencia</span><b id="cd">—</b></div><input id="cn2" placeholder="Nota (opcional)" style="margin-top:8px"><p class="m" style="margin-top:10px">El cierre solo deja registrada la diferencia. No cambia el saldo de la caja.</p><div class="row" style="margin-top:14px"><button class="p" data-a="cierreok" style="flex:1">Guardar cierre</button><button data-a="close">Cancelar</button></div><div class="row" style="margin-top:10px;gap:8px"><button class="s" data-a="phcaja" style="flex:1">📷 Cargar desde foto</button><button class="s" data-a="plcaja" style="flex:1">🖨 Imprimir planilla</button></div>');XS={ex:ex}}
 function saveCierre(){var v=$("cc").value;if(v===""){toast("Ingresá lo que contaste");return}var n=parseFloat(v)||0,ex=XS.ex||0;db.collection("cierres").add({ts:Date.now(),expected:ex,counted:n,diff:n-ex,adj:false,note:$("cn2").value.trim()}).catch(fail);sheetClose();toast(n===ex?"Caja cuadrada":"Cierre guardado: diferencia "+money(n-ex))}
@@ -720,7 +759,7 @@ function navTrack(){var k=tab+"|"+PT;if(NK===null){NK=k;return}if(k===NK)return;
 function goBack(){if($("pg")&&$("pg").classList.contains("open")){pgClose();return}if($("dlg")&&$("dlg").classList.contains("open")){sheetClose();return}var p=NAV.pop();if(p){var q=p.split("|");tab=q[0];PT=q[1]||"cargados";NSKIP=true;cq="";render();window.scrollTo(0,0);return}if(tab!=="inicio"){tab="inicio";PT="cargados";NSKIP=true;render();return}toast("Ya estás en el inicio")}
 function render(){
 var a=document.activeElement;if(a&&a.id==="cq")return;if(a&&(a.id==="wmf"||a.id==="wml"||a.id==="wmh"||a.id==="wmt"||a.id==="wmr"))return;if(a&&a.id&&(a.tagName==="INPUT")&&tab!=="pedidos"&&tab!=="proveedor")return;
-navTrack();$("view").innerHTML=({inicio:vInicio,pedidos:vPedidos,proveedor:vProv,clientes:vClientes,cuentas:vCuentas,ventas:vVentas,estadisticas:vEstad,caja:function(){return vFin("caja")},presupuesto:vPres,deudas:vDeudas,vehiculo:vVeh,ganancias:vGan,resumen:vSem,productos:vProd,catalogo:vCat,config:vConfig})[tab]();
+navTrack();$("view").innerHTML=({inicio:vInicio,pedidos:vPedidos,proveedor:vProv,clientes:vClientes,cuentas:vCuentas,ventas:vVentas,estadisticas:vEstad,caja:function(){return vFin("caja")},mp:vMp,presupuesto:vPres,deudas:vDeudas,vehiculo:vVeh,ganancias:vGan,resumen:vSem,productos:vProd,catalogo:vCat,config:vConfig})[tab]();
 if(tab==="clientes"||tab==="cuentas"||(tab==="pedidos"&&PT==="cargados"))applyQ();if(tab==="productos"&&PQ.trim())filterRows($("view"),PQ);
 Array.prototype.forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t===tab)});navZones();var cc0=$("ccnt");if(cc0&&tab==="clientes")cc0.textContent="("+CCN+")";chrome()}
 function navZones(){var el=$("nzs");if(!el)return;var pc={},tot=0;O.forEach(function(o){if(o.status!=="entregado"){var k=o.zone||"Sin zona";pc[k]=(pc[k]||0)+1;tot++}});var zs=zones();Object.keys(pc).forEach(function(k){if(zs.indexOf(k)<0)zs.push(k)});
@@ -1545,7 +1584,7 @@ else if(a==="xrm"){var rr=b.closest(".rrow");if(rr&&document.querySelectorAll(".
 else if(a==="cajaini")cajaIni();else if(a==="cfix")cajaFix();else if(a==="ccorr")cliCorr(id);else if(a==="ccorrok")cliCorrSave();else if(a==="cfixok")cajaFixSave();else if(a==="incnew"){ICUR={type:"aporte",pay:"Efectivo"};incForm()}else if(a==="inct"){var v=$("ia")?$("ia").value:"",c=$("ic")?$("ic").value:"";ICUR.type=b.dataset.k;incForm();$("ia").value=v;$("ic").value=c}else if(a==="incp"){var v2=$("ia").value,c2=$("ic").value;ICUR.pay=b.dataset.k;incForm();$("ia").value=v2;$("ic").value=c2}else if(a==="incsave")incSave();else if(a==="incdel"){db.collection("incomes").doc(id).delete().catch(fail);toast("Ingreso eliminado")}
 else if(a==="cierre")cierreIni();
 else if(a==="cierreok")saveCierre();
-else if(a==="bkp")exportBackup(); else if(a==="rst")restoreBackup();
+else if(a==="bkp")exportBackup(); else if(a==="rst")restoreBackup(); else if(a&&a.indexOf("mp")===0&&mpAct(a,id))0;
 else if(a==="csv")exportCsv(b.dataset.k);
 else if(a==="cajaok")saveCaja();
 else if(a==="remdel")askDelRem(id);
@@ -1915,7 +1954,7 @@ render();
 var timer=setTimeout(function(){if(!(loaded.p&&loaded.c&&loaded.o))$("status").textContent="Todavía no se puede conectar con tus datos. Puede que estén desactualizados."},10000);
 if(window.claude&&claude.use){claude.use("db").then(function(d){
 if(!d){$("status").textContent="Iniciá sesión en Claude para ver y guardar tus datos.";return}
-db=d;claude.use("downloads").then(function(x){DL=x}).catch(function(){});claude.use("sample").then(function(x){SM=x}).catch(function(){});claude.use("assets").then(function(a){AS=a;render()}).catch(function(){});snap("products",function(x){P=x},"p");snap("clients",function(x){C=x},"c");snap("orders",function(x){O=x},"o");snap("suppliers",function(x){S=x},"s");snap("movs",function(x){M=x},"m");snap("sales",function(x){V=x},"v");snap("zones",function(x){Z=x},"z");snap("visits",function(x){VS=x},"vi");snap("settings",function(x){ST=x},"se");snap("expenses",function(x){X=x},"x");snap("remitos",function(x){RM=x},"r");snap("cierres",function(x){CJ=x},"ci");snap("budget",function(x){BG=x},"bg");snap("incomes",function(x){IN=x},"in");snap("loans",function(x){LN=x},"ln");snap("vehicle",function(x){VH=x},"vh")}).catch(function(){$("status").textContent="No se pudo conectar con la base de datos."})}
+db=d;claude.use("downloads").then(function(x){DL=x}).catch(function(){});claude.use("sample").then(function(x){SM=x}).catch(function(){});claude.use("assets").then(function(a){AS=a;render()}).catch(function(){});snap("products",function(x){P=x},"p");snap("clients",function(x){C=x},"c");snap("orders",function(x){O=x},"o");snap("suppliers",function(x){S=x},"s");snap("movs",function(x){M=x},"m");snap("sales",function(x){V=x},"v");snap("zones",function(x){Z=x},"z");snap("mp",function(x){MPX=x;mpBadge()},"mp");snap("mpsync",function(x){MPS=x[0]||null},"mps");snap("visits",function(x){VS=x},"vi");snap("settings",function(x){ST=x},"se");snap("expenses",function(x){X=x},"x");snap("remitos",function(x){RM=x},"r");snap("cierres",function(x){CJ=x},"ci");snap("budget",function(x){BG=x},"bg");snap("incomes",function(x){IN=x},"in");snap("loans",function(x){LN=x},"ln");snap("vehicle",function(x){VH=x},"vh")}).catch(function(){$("status").textContent="No se pudo conectar con la base de datos."})}
 else $("status").textContent="Abrí esta página desde Claude para guardar tus datos."
 document.addEventListener("keydown",function(e){var t=e.target;if(e.key!=="Enter")return;
 if(t.id==="pgq"){e.preventDefault();var vis=Array.prototype.filter.call(document.querySelectorAll("#pg .prow"),function(r){return r.style.display!=="none"});if(vis.length===1){var qi=vis[0].querySelector(".qi");if(qi){qchg(qi.dataset.id,1);t.select()}}else if(vis.length>1)toast("Hay "+vis.length+" productos: escribí un poco más")}
