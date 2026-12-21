@@ -95,6 +95,8 @@ summary{cursor:pointer;min-height:28px}
 .dbrand img{height:44px;max-width:80px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
 .dpill{align-self:flex-start;background:none;border:1.5px solid #34d3ac;color:#34d3ac;border-radius:99px;font-weight:800;min-height:36px;padding:4px 18px}
 .dnav{display:flex;flex-direction:column}
+.ngrp{padding:18px 20px 6px;color:#8f9bb0;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.rt{width:100%;border-collapse:collapse;font-size:.9rem}.rt td,.rt th{padding:6px 4px;border-bottom:1px solid var(--line,#e3e8ef);text-align:right;white-space:nowrap}.rt td:first-child,.rt th:first-child{text-align:left;white-space:normal}.rt tr.tot td{font-weight:800;border-top:2px solid #9aa6b8}.rt tr.sub td{color:#5d6b7e;font-size:.84rem}.rt th{font-size:.8rem;color:#5d6b7e}
 .dnav button{display:flex;align-items:center;gap:20px;width:100%;min-height:56px;padding:0 20px;border:0;border-radius:0;background:none;color:#fff;font-size:1.05rem;font-weight:600;text-align:left}
 .dnav button .ico{color:#aab4c3}
 .dnav button.on{background:#434e62}
@@ -137,22 +139,28 @@ main{max-width:1180px;padding:20px 32px}
 <div class="dh"><div id="dbrand" class="dbrand"></div><button class="dpill" data-t="config">Gestionar</button></div>
 <nav id="nav" class="dnav">
 <button data-t="inicio" class="on"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Inicio</button>
+<div class="ngrp">Ventas</div>
 <button data-t="pedidos"><svg class="ico" id="bgi" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span id="bgp" class="dbadge" hidden>0</span>Pedidos</button>
 <div id="nzs" class="nsub"></div>
 <button data-t="ventas"><svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Ventas</button>
-<button data-t="estadisticas"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Estadísticas</button>
-<button data-t="ganancias"><svg class="ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Ganancias</button>
-<button data-t="resumen"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="15" x2="16" y2="15"/></svg>Resumen semanal</button>
-<button data-t="caja"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>Caja</button>
-<button data-t="mp"><svg class="ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="bmp" class="dbadge" hidden>0</span>Mercado Pago</button>
-<button data-t="presupuesto"><svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Presupuesto</button>
 <button data-t="clientes"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Clientes</button>
 <div id="ncs" class="nsub"></div>
-<button data-t="productos"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Productos</button>
 <button data-t="catalogo"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Catálogo</button>
+<div class="ngrp">Mercadería</div>
+<button data-t="productos"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Productos</button>
 <button data-t="proveedor"><svg class="ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Proveedores</button>
-<button data-t="cuentas"><svg class="ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Cuentas de proveedores</button>
+<div class="ngrp">Mi plata · finanzas</div>
+<button data-t="caja"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>Caja</button>
+<button data-t="mp"><svg class="ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="bmp" class="dbadge" hidden>0</span>Conciliación MP</button>
+<button data-t="cuentas"><svg class="ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Deudas con proveedores</button>
 <button data-t="deudas"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/><path d="M15 15h3"/></svg>Préstamos y cuotas</button>
+<button data-t="presupuesto"><svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Presupuesto</button>
+<div class="ngrp">Resultados · economía</div>
+<button data-t="resultados"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>Estado de resultados</button>
+<button data-t="ganancias"><svg class="ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Ganancia y gastos</button>
+<button data-t="estadisticas"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Estadísticas</button>
+<button data-t="resumen"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="15" x2="16" y2="15"/></svg>Resumen semanal</button>
+<div class="ngrp">Otros</div>
 <button data-t="vehiculo"><svg class="ico" viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5h11l3 5h2v5h-2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><line x1="9.5" y1="17.5" x2="14.5" y2="17.5"/></svg>Vehículo</button>
 <button data-t="config"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button>
 </nav>
@@ -493,7 +501,7 @@ var MPLAB={retiro:"Retiro para mí",cliente:"Cobro de cliente",venta:"Venta ya c
 function mpBtn(a,t,x){return '<button class="s" data-a="'+a+'" data-id="'+x.id+'">'+t+'</button>'}
 function vMp(){var L=mpPend().sort(function(a,b){return b.ts-a.ts}),D=MPX.filter(function(x){return x.done}).sort(function(a,b){return (b.doneTs||0)-(a.doneTs||0)}).slice(0,15);
 var last=MPS&&MPS.last?new Date(MPS.last).toLocaleString("es-AR",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):"todavía no";
-var h='<h2>Mercado Pago</h2><p class="m">Lo que entra y sale de tu Mercado Pago aparece acá solo (se revisa cada 5 minutos). Tocá qué es cada uno y se carga en la app.</p><p class="m">Última revisión: '+last+(MPS&&MPS.error?' · <b class="neg">No se pudo leer Mercado Pago</b>':'')+'</p>';
+var h='<h2>Conciliación Mercado Pago</h2><p class="m">Lo que entra y sale de tu Mercado Pago aparece acá solo (se revisa cada 5 minutos). Tocá qué es cada uno y se carga en la app.</p><p class="m">Última revisión: '+last+(MPS&&MPS.error?' · <b class="neg">No se pudo leer Mercado Pago</b>':'')+'</p>';
 if(!L.length)h+='<div class="card"><b>Todo al día</b><div class="m">No hay movimientos nuevos para revisar.</div></div>';
 var RET=mpRet();L.forEach(function(x){var inn=x.dir==="in",esR=!inn&&x.to&&RET.indexOf(x.to)>=0;
 h+='<div class="card"><div class="row sp"><span><b>'+esc(x.who||x.desc||(inn?"Te pagaron":"Pagaste"))+'</b><div class="m">'+dstr(x.ts)+(x.desc&&x.who?' · '+esc(x.desc):'')+'</div></span><b class="'+(inn?'pos':'neg')+'">'+(inn?'+':'−')+money(x.amount)+'</b></div>'+(x.fee>0?'<div class="m">Mercado Pago te cobró '+money(x.fee)+' de comisión: se carga sola como gasto.</div>':'')+
@@ -525,6 +533,35 @@ if(a==="mpven"){mpSave("venta",[]);return true}
 if(a==="mpotro"){mpSave("otro",[["incomes",Object.assign({type:"otro",concept:(x.who||x.desc||"Mercado Pago")},base)]]);return true}
 if(a==="mpign"){mpSave("ignorado",[]);return true}
 return false}
+function mShort(n){var a=Math.abs(n||0),sg=n<0?"-":"";if(a<0.5)return "–";if(a>=1e6)return sg+"$"+(a/1e6).toFixed(2).replace(".",",")+" M";return money(n)}
+function vRes(){var now=new Date(),M3=[],pm={};P.forEach(function(p){pm[p.id]=p});
+for(var k=2;k>=0;k--){var a=new Date(now.getFullYear(),now.getMonth()-k,1),b=new Date(now.getFullYear(),now.getMonth()-k+1,1);M3.push({lo:a.getTime(),hi:b.getTime(),lab:a.toLocaleDateString("es-AR",{month:"short"}).replace(".","")+(k===0?" (en curso)":""),v:0,iv:0,cmv:0,sinc:0,g:{},gt:0,pers:0,ret:0,nx:0})}
+M3.forEach(function(m){V.forEach(function(s){if(s.canceled||s.ts<m.lo||s.ts>=m.hi)return;m.v+=s.total||0;var sub=0;(s.items||[]).forEach(function(i){sub+=i.qty*(i.price||0)});var f=sub>0?(s.total||0)/sub:1;
+(s.items||[]).forEach(function(i){var p=pm[i.pid];if(p&&p.cost>0)m.cmv+=i.qty*p.cost;else m.sinc+=i.qty*(i.price||0)*f})});
+m.iv=incSum(m.lo,m.hi,"venta");
+X.forEach(function(x){if(x.ts<m.lo||x.ts>=m.hi)return;m.nx++;if(x.kind==="personal"){m.pers+=x.amount;if(x.cat==="Retiro de plata")m.ret+=x.amount}else if(!(x.rem||x.lp)&&x.cat!=="Mercadería"){var c=x.cat||"Otros";m.g[c]=(m.g[c]||0)+x.amount;m.gt+=x.amount}})});
+M3.forEach(function(m){m.vt=m.v+m.iv;m.cmvE=m.v>m.sinc&&m.sinc>0?m.cmv/(m.v-m.sinc)*m.sinc:0;m.cmvT=m.cmv+m.cmvE;m.mb=m.vt-m.cmvT;m.rn=m.mb-m.gt;m.q=m.rn-m.pers});
+var cats={};M3.forEach(function(m){Object.keys(m.g).forEach(function(c){cats[c]=1})});
+var row=function(t,f,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+t+'</td>'+M3.map(function(m){var v=f(m);return '<td>'+(typeof v==="string"?v:mShort(v))+'</td>'}).join('')+'</tr>'};
+var pct=function(a,b){return b>0?(a/b*100).toFixed(1).replace(".",",")+"%":"–"};
+var h='<h2>Estado de resultados</h2><p class="m">¿El negocio gana plata? Mes por mes: lo que vendiste, lo que te costó y lo que gastaste. Lo que sacás para vos va aparte, porque no es un gasto del negocio.</p>';
+h+='<div class="card" style="overflow-x:auto"><table class="rt"><tr><th></th>'+M3.map(function(m){return '<th>'+esc(m.lab)+'</th>'}).join('')+'</tr>';
+h+=row('Ventas',function(m){return m.vt});
+h+=row('− Costo de la mercadería',function(m){return -m.cmvT});
+h+=row('<b>= Margen bruto</b>',function(m){return m.mb},'tot');
+h+=row('margen sobre ventas',function(m){return pct(m.mb,m.vt)},'sub');
+Object.keys(cats).sort().forEach(function(c){h+=row('− '+esc(c),function(m){return -(m.g[c]||0)},'sub')});
+h+=row('− Gastos del negocio',function(m){return -m.gt});
+h+=row('<b>= Ganancia del negocio</b>',function(m){return '<b class="'+(m.rn>=0?'pos':'neg')+'">'+mShort(m.rn)+'</b>'},'tot');
+h+=row('ganancia sobre ventas',function(m){return pct(m.rn,m.vt)},'sub');
+h+=row('− Retiros y gastos personales',function(m){return -m.pers});
+h+=row('<b>= Quedó para el negocio</b>',function(m){return '<b class="'+(m.q>=0?'pos':'neg')+'">'+mShort(m.q)+'</b>'},'tot');
+h+='</table></div>';
+var warn=[];M3.forEach(function(m){if(m.vt>0&&m.nx<5)warn.push(m.lab.replace(" (en curso)",""))});
+if(warn.length)h+='<div class="card" style="border-color:var(--warn)"><b class="neg">Faltan gastos cargados</b><div class="m">En '+warn.join(", ")+' casi no hay gastos ni retiros cargados, así que la ganancia aparece más alta de lo real. Desde ahora entran solos los de Mercado Pago (Conciliación MP); los de efectivo cargalos con el botón de gasto o mirá la diferencia en el cierre de caja.</div></div>';
+h+='<p class="m">Las compras de mercadería no se restan como gasto: ya están en el costo de la mercadería vendida.</p>';var se=M3.some(function(m){return m.cmvE>0});if(se)h+='<p class="m">El costo de los productos que no tienen costo cargado se estimó con tu margen promedio. Cargá esos costos en Productos para que sea exacto.</p>';
+h+='<div class="card"><b>Cómo leerlo</b><div class="m" style="margin-top:4px"><b>Margen bruto:</b> lo que te queda de vender, antes de cualquier gasto.<br><b>Ganancia del negocio:</b> lo que el negocio gana después de sus gastos (combustible, mantenimiento, impuestos…). Es lo que podés retirar sin achicar el negocio.<br><b>Quedó para el negocio:</b> si es positivo, el negocio crece; si es negativo, retiraste más de lo que ganó.</div></div>';
+return h}
 function backupCard(){return '<div class="card"><b>Copia de seguridad y Excel</b><div class="m">Descargá tus datos para guardarlos o pasárselos a tu contador. Los Excel se abren con separador de columnas ";".</div><button class="p" data-a="bkp" style="width:100%;margin-top:8px">Copia de seguridad completa</button><button class="s" data-a="rst" style="width:100%;margin-top:8px">Restaurar copia de seguridad</button><div class="row" style="margin-top:8px">'+[["ventas","Ventas"],["gastos","Gastos"],["clientes","Clientes y saldos"],["productos","Productos"],["remitos","Remitos"],["movs","Cuentas corrientes"]].map(function(x){return '<button class="s" data-a="csv" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
 function cierreIni(){var ex=cajaAll()["Efectivo"];sheetOpen('<h2 style="margin-top:0">Cierre de caja</h2><p class="m">Contá la plata en efectivo que tenés ahora.</p><div class="row sp"><span>Efectivo que debería haber</span><b>'+money(ex)+'</b></div><label class="m" for="cc" style="display:block;margin-top:10px">Efectivo que contaste</label><input id="cc" type="number" inputmode="decimal" placeholder="0"><div class="row sp" style="margin-top:8px"><span>Diferencia</span><b id="cd">—</b></div><input id="cn2" placeholder="Nota (opcional)" style="margin-top:8px"><p class="m" style="margin-top:10px">El cierre solo deja registrada la diferencia. No cambia el saldo de la caja.</p><div class="row" style="margin-top:14px"><button class="p" data-a="cierreok" style="flex:1">Guardar cierre</button><button data-a="close">Cancelar</button></div><div class="row" style="margin-top:10px;gap:8px"><button class="s" data-a="phcaja" style="flex:1">📷 Cargar desde foto</button><button class="s" data-a="plcaja" style="flex:1">🖨 Imprimir planilla</button></div>');XS={ex:ex}}
 function saveCierre(){var v=$("cc").value;if(v===""){toast("Ingresá lo que contaste");return}var n=parseFloat(v)||0,ex=XS.ex||0;db.collection("cierres").add({ts:Date.now(),expected:ex,counted:n,diff:n-ex,adj:false,note:$("cn2").value.trim()}).catch(fail);sheetClose();toast(n===ex?"Caja cuadrada":"Cierre guardado: diferencia "+money(n-ex))}
@@ -761,7 +798,7 @@ function navTrack(){var k=tab+"|"+PT;if(NK===null){NK=k;return}if(k===NK)return;
 function goBack(){if($("pg")&&$("pg").classList.contains("open")){pgClose();return}if($("dlg")&&$("dlg").classList.contains("open")){sheetClose();return}var p=NAV.pop();if(p){var q=p.split("|");tab=q[0];PT=q[1]||"cargados";NSKIP=true;cq="";render();window.scrollTo(0,0);return}if(tab!=="inicio"){tab="inicio";PT="cargados";NSKIP=true;render();return}toast("Ya estás en el inicio")}
 function render(){
 var a=document.activeElement;if(a&&a.id==="cq")return;if(a&&(a.id==="wmf"||a.id==="wml"||a.id==="wmh"||a.id==="wmt"||a.id==="wmr"))return;if(a&&a.id&&(a.tagName==="INPUT")&&tab!=="pedidos"&&tab!=="proveedor")return;
-navTrack();$("view").innerHTML=({inicio:vInicio,pedidos:vPedidos,proveedor:vProv,clientes:vClientes,cuentas:vCuentas,ventas:vVentas,estadisticas:vEstad,caja:function(){return vFin("caja")},mp:vMp,presupuesto:vPres,deudas:vDeudas,vehiculo:vVeh,ganancias:vGan,resumen:vSem,productos:vProd,catalogo:vCat,config:vConfig})[tab]();
+navTrack();$("view").innerHTML=({inicio:vInicio,pedidos:vPedidos,proveedor:vProv,clientes:vClientes,cuentas:vCuentas,ventas:vVentas,estadisticas:vEstad,caja:function(){return vFin("caja")},mp:vMp,resultados:vRes,presupuesto:vPres,deudas:vDeudas,vehiculo:vVeh,ganancias:vGan,resumen:vSem,productos:vProd,catalogo:vCat,config:vConfig})[tab]();
 if(tab==="clientes"||tab==="cuentas"||(tab==="pedidos"&&PT==="cargados"))applyQ();if(tab==="productos"&&PQ.trim())filterRows($("view"),PQ);
 Array.prototype.forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t===tab)});navZones();var cc0=$("ccnt");if(cc0&&tab==="clientes")cc0.textContent="("+CCN+")";chrome()}
 function navZones(){var el=$("nzs");if(!el)return;var pc={},tot=0;O.forEach(function(o){if(o.status!=="entregado"){var k=o.zone||"Sin zona";pc[k]=(pc[k]||0)+1;tot++}});var zs=zones();Object.keys(pc).forEach(function(k){if(zs.indexOf(k)<0)zs.push(k)});
