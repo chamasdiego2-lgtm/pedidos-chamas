@@ -44,3 +44,10 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
   (secreto `INFORME_TOKEN`; un solo commit que se reemplaza cada vez).
 - Para leerla: clonar la rama `datos` de Dsb-informes y `INFORME_CLAVE=... node sync/descifrar.mjs datos.enc datos.json`.
 - Nunca subir `datos.json` ni la clave al repositorio.
+
+## Recorridos
+- Sección "Recorridos": puntos a visitar (colección `puntos`: name, addr, phone, lat, lng, estado
+  pendiente/visitado/interesado/no/cliente, nota, cid). Mapa con Leaflet (cdnjs) + OpenStreetMap,
+  ubicación del celular, orden por cercanía y botón "Ir" a Google Maps.
+- "Pegar lista" lee líneas "Nombre · Dirección · Teléfono" y ubica cada dirección con Nominatim (1 por segundo).
+- Los clientes pueden guardar su ubicación (lat, lng) desde su ficha ("Guardar ubicación acá").

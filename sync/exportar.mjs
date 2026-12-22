@@ -10,7 +10,7 @@ if (!SA || !CLAVE) { console.log("Faltan los secretos FIREBASE_SA o INFORME_CLAV
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(SA)) });
 const db = admin.firestore();
 const COLS = ["products","clients","orders","suppliers","movs","sales","zones","visits","settings",
-  "expenses","remitos","cierres","budget","incomes","loans","vehicle","stockchecks","mp","mpsync","mphist"];
+  "expenses","remitos","cierres","budget","incomes","loans","vehicle","stockchecks","mp","mpsync","mphist","puntos"];
 
 const out = { fecha: new Date().toISOString(), colecciones: {} };
 let n = 0;
