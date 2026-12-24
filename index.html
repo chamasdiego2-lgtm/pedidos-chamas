@@ -1111,7 +1111,7 @@ function toggleVisit(id){if(isVis(id))db.collection("visits").doc(id).delete().c
 function resetVisits(){C.filter(function(c){return (!zf||(c.zone||"")===zf)&&tok(cTown(c))&&isVis(c.id)}).forEach(function(c){db.collection("visits").doc(c.id).delete().catch(fail)});toast("Visitas reiniciadas")}
 var NL=String.fromCharCode(10);
 function pad(n){return ("000"+n).slice(-4)}
-function fday(){return new Date().toLocaleDateString("es-AR")}
+function fday(t){return (t?new Date(t):new Date()).toLocaleDateString("es-AR")}
 function fdate(ts){var d=new Date(ts);return d.toLocaleDateString("es-AR")+" "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}
 function bizInfo(){return ST.filter(function(x){return x.id==="business"})[0]||{}}
 function bizCard(){var b=bizInfo();
@@ -1155,7 +1155,7 @@ if(b.addr)para(b.addr,9,false,"c",0.35,0);
 if(b.phone)para("Tel. "+b.phone,9,false,"c",0.35,0);
 y+=4;rule();
 if(s.canceled&&!s.ord){ensure(20);para("VENTA ANULADA",12,true,"c",0,4)}
-pair((s.ord?"PEDIDO":"Ticket")+((s.num||s.ticket)?" N° "+pad(s.num||s.ticket):""),fday(),tk?10:11,true,false);
+pair((s.ord?"PEDIDO":"Ticket")+((s.num||s.ticket)?" N° "+pad(s.num||s.ticket):""),fday(s.ts),tk?10:11,true,false);
 y+=2;para(s.client,tk?15:18,true,"l",0,1);if(s.zone&&s.zone!=="Sin zona")para(s.zone,9.5,false,"l",0.35,2);
 rule();
 (s.items||[]).forEach(function(i){var nl=wrap(i.name,10,true,cw);ensure(nl.length*13+14);nl.forEach(function(l){line(l,10,true,"l",0)});pair(i.qty+" x "+money(i.price),money(i.qty*(i.price||0)),9.5,false,true);y+=3});
@@ -1400,7 +1400,7 @@ else{y+=34;txt(b.name||"Mi negocio",36,"800","center");y+=14}
 if(b.addr){y+=24;txt(b.addr,22,"400","center",null,"#555");y+=6}
 if(b.phone){y+=24;txt("Tel. "+b.phone,22,"400","center",null,"#555");y+=6}
 y+=26;line();y+=40;
-txt("Ticket"+(s.num?" N° "+pad(s.num):""),26,"700");txt(fday(),26,"400","right");
+txt("Ticket"+(s.num?" N° "+pad(s.num):""),26,"700");txt(fday(s.ts),26,"400","right");
 y+=16;
 wrap(s.client,W-2*P,44,"800").forEach(function(l){y+=48;txt(l,44,"800")});
 if(s.zone&&s.zone!=="Sin zona"){y+=30;txt(s.zone,22,"400","left",null,"#555")}
@@ -1490,7 +1490,7 @@ function ordPrintObj(o){return {ord:true,cid:o.cid||"",ticket:o.ticket,num:o.tic
 function ordPrintPage(list){OPL=list;var b=bizInfo();
 var h='<div class="pgin"><div class="noprint row sp" style="margin-bottom:12px"><button data-a="pgback">← Volver</button><b>'+(list.length>1?list.length+' pedidos':'Pedido')+'</b><span style="width:80px"></span></div>';
 list.forEach(function(s,k){h+='<div class="boleta'+(k===list.length-1?' lastb':'')+'" id="ob'+k+'" style="'+(k<list.length-1?'page-break-after:always;':'')+'margin-bottom:16px"><div style="text-align:center">'+(b.logoId?'<img src="/_blob/'+esc(b.logoId)+'" alt="" style="max-height:70px;max-width:60%;margin:0 auto 6px;display:block">':'<div style="font-size:1.2rem;font-weight:800">'+esc(b.name||"Mi negocio")+'</div>')+'</div>'+
-'<div class="row sp" style="margin:12px 0 4px"><b>PEDIDO'+(s.ticket?' N° '+pad(s.ticket):'')+'</b><span>'+esc(fday())+'</span></div><div style="font-size:1.45rem;font-weight:800;line-height:1.2;margin-top:4px">'+esc(s.client)+'</div>'+(s.zone&&s.zone!=="Sin zona"?'<div class="m">'+esc(s.zone)+'</div>':'')+
+'<div class="row sp" style="margin:12px 0 4px"><b>PEDIDO'+(s.ticket?' N° '+pad(s.ticket):'')+'</b><span>'+esc(fday(s.ts))+'</span></div><div style="font-size:1.45rem;font-weight:800;line-height:1.2;margin-top:4px">'+esc(s.client)+'</div>'+(s.zone&&s.zone!=="Sin zona"?'<div class="m">'+esc(s.zone)+'</div>':'')+
 '<table style="margin-top:10px"><tr><th>Cant.</th><th>Detalle</th><th class="n">P. unit.</th><th class="n">Importe</th></tr>'+(s.items||[]).map(function(i){return '<tr><td>'+i.qty+'</td><td>'+esc(i.name)+'</td><td class="n">'+money(i.price)+'</td><td class="n">'+money(i.qty*(i.price||0))+'</td></tr>'}).join('')+devRows(s.dev)+'</table><div class="btot">'+
 '<div class="row sp" style="margin-top:12px;border-top:2px solid var(--ink);padding-top:8px"><span>Total a cobrar</span><b style="font-size:1.5rem">'+money(s.total)+'</b></div>'+cuHtml(s)+'<p class="m" style="text-align:center;margin:10px 0 0;font-size:.78rem">Pedido sin cobrar. No válido como comprobante de venta.</p></div></div>'});
 h+='<div class="noprint row" style="margin-top:14px"><button class="p" data-a="opshare" data-k="a4" style="flex:1">Compartir / imprimir (A4)</button></div><div class="noprint row" style="margin-top:8px"><button data-a="opdf" data-k="a4" style="flex:1">PDF hoja A4</button><button data-a="oprintgo">Imprimir directo</button></div><div class="noprint row" style="margin-top:8px"><button data-a="opshare" data-k="ticket" style="flex:1">Ticket 80 mm</button></div><div class="noprint" style="height:90px"></div></div>';
@@ -1635,14 +1635,14 @@ BL=s;pgOpen(boletaPage(s,true))}
 function boletaText(s){var b=bizInfo(),L=[];
 L.push("*"+(b.name||"Mi negocio")+"*");if(b.addr)L.push(b.addr);if(b.phone)L.push("Tel. "+b.phone);
 if(s.canceled){L.push("");L.push("*VENTA ANULADA*")}
-L.push("");L.push("Ticket"+(s.num?" N° "+pad(s.num):"")+" - "+fday());L.push("Cliente: *"+s.client+"*");L.push("");
+L.push("");L.push("Ticket"+(s.num?" N° "+pad(s.num):"")+" - "+fday(s.ts));L.push("Cliente: *"+s.client+"*");L.push("");
 (s.items||[]).forEach(function(i){L.push(i.qty+" x "+i.name+" - "+money(i.qty*(i.price||0)))});(s.dev||[]).forEach(function(i){L.push("Devolución: "+i.qty+" x "+i.name+" - -"+money(i.qty*(i.price||0)))});
 L.push("");if(s.disc)L.push("Subtotal: "+money(s.sub)+" - Descuento: "+money(s.disc));L.push("*Total: "+money(s.total)+"*");L.push("Pago: "+s.pay);if(s.paid!=null){L.push("Pagó: "+money(s.paid));L.push("Resta: "+money(s.total-s.paid))}var cud=cuDeuda(s);if(cud){L.push("");cud.forEach(function(r){L.push(r[2]?"*"+r[0]+": "+r[1]+"*":r[0]+": "+r[1])})}if(b.foot){L.push("");L.push(b.foot)}
 return L.join(NL)}
 function cuHtml(s){var r=cuDeuda(s);if(!r)return "";return '<div style="margin-top:10px;border:1.5px solid var(--ink);border-radius:8px;padding:8px 10px">'+r.map(function(x){return '<div class="row sp"><span'+(x[2]?' style="font-weight:700"':' class="m"')+'>'+esc(x[0])+'</span>'+(x[2]?'<b style="font-size:1.2rem">':'<span>')+x[1]+(x[2]?'</b>':'</span>')+'</div>'}).join('')+'</div>'}
 function boletaHtml(s){var b=bizInfo();
 var h='<div class="boleta" id="boleta">'+(s.canceled?'<div style="text-align:center;font-weight:800;color:#b4430c;border:2px solid #b4430c;border-radius:6px;padding:4px;margin-bottom:12px">VENTA ANULADA</div>':'')+'<div style="text-align:center">'+(b.logoId?'<img src="/_blob/'+esc(b.logoId)+'" alt="" style="max-height:90px;max-width:70%;margin:0 auto 8px;display:block">':'')+(b.logoId?'':'<div style="font-size:1.35rem;font-weight:800">'+esc(b.name||"Mi negocio")+'</div>')+(b.addr?'<div class="m">'+esc(b.addr)+'</div>':'')+(b.phone?'<div class="m">Tel. '+esc(b.phone)+'</div>':'')+'</div>';
-h+='<div class="row sp" style="margin:14px 0 4px"><b>Ticket'+(s.num?' N° '+pad(s.num):'')+'</b><span>'+esc(fday())+'</span></div><div style="font-size:1.45rem;font-weight:800;line-height:1.2;margin-top:4px">'+esc(s.client)+'</div>'+(s.zone&&s.zone!=="Sin zona"?'<div class="m">'+esc(s.zone)+'</div>':'');
+h+='<div class="row sp" style="margin:14px 0 4px"><b>Ticket'+(s.num?' N° '+pad(s.num):'')+'</b><span>'+esc(fday(s.ts))+'</span></div><div style="font-size:1.45rem;font-weight:800;line-height:1.2;margin-top:4px">'+esc(s.client)+'</div>'+(s.zone&&s.zone!=="Sin zona"?'<div class="m">'+esc(s.zone)+'</div>':'');
 h+='<table style="margin-top:10px"><tr><th>Cant.</th><th>Detalle</th><th class="n">P. unit.</th><th class="n">Importe</th></tr>';
 (s.items||[]).forEach(function(i){h+='<tr><td>'+i.qty+'</td><td>'+esc(i.name)+'</td><td class="n">'+money(i.price)+'</td><td class="n">'+money(i.qty*(i.price||0))+'</td></tr>'});h+=devRows(s.dev);
 h+='</table><div class="btot">'+(s.disc?'<div class="row sp" style="margin-top:10px"><span class="m">Subtotal</span><span>'+money(s.sub)+'</span></div><div class="row sp"><span class="m">Descuento</span><span>− '+money(s.disc)+'</span></div>':'')+'<div class="row sp" style="margin-top:12px"><span>Total</span><b style="font-size:1.6rem">'+money(s.total)+'</b></div><div class="row sp" style="margin-top:4px"><span class="m">Forma de pago</span><span>'+esc(s.pay)+'</span></div>'+(s.paid!=null?'<div class="row sp"><span class="m">Pagó</span><span>'+money(s.paid)+'</span></div><div class="row sp"><span class="m">Resta (cuenta corriente)</span><b>'+money(s.total-s.paid)+'</b></div>':'')+cuHtml(s);
