@@ -1696,7 +1696,7 @@ document.addEventListener("click",function(e){
 var b=e.target.closest("[data-a],[data-t]");if(!b)return;if(!db&&b.dataset.a&&b.dataset.a!=="close")return;
 var sbx={pedidos:"nzs",clientes:"ncs"}[b.dataset.t];if(sbx&&!b.dataset.a&&b.closest("#drawer")){var sel=$(sbx);if(sel.classList.contains("open")&&tab===b.dataset.t){sel.classList.remove("open");return}sel.classList.add("open")}
 if(b.dataset.t&&!b.dataset.a){if(tab!==b.dataset.t)cq="";tab=b.dataset.t;render();window.scrollTo(0,0);return}
-var a=b.dataset.a,id=b.dataset.id;if(a&&a.indexOf("ln")===0){lnAct(a,b);return}if(a&&(a.indexOf("rec")===0||a==="cloc")&&recAct(a,b,id))return;
+var a=b.dataset.a,id=b.dataset.id;if(a&&a.indexOf("ln")===0){lnAct(a,b);return}if(a==="cpform"){cpForm();return}if(a&&a.indexOf("cp")===0&&cpAct(a,b))return;if(a&&(a.indexOf("rec")===0||a==="cloc")&&recAct(a,b,id))return;
 if(a==="zt"){OZ=b.dataset.z;zf=b.dataset.z;TF=[b.dataset.tw];tab="pedidos";PT="cargados";NZ=true;$("nzs").classList.add("open");render();window.scrollTo(0,0)}else if(a==="tf"){var tz=b.dataset.z;if(!tz)TF=[];else{var ix=TF.indexOf(tz);if(ix>=0)TF.splice(ix,1);else TF.push(tz)}render()}else if(a==="zf"){if(b.closest("#drawer")){OZ=(OZ===b.dataset.z&&zf===b.dataset.z&&tab==="pedidos")?"":b.dataset.z}zf=b.dataset.z;TF=[];tab="pedidos";PT="cargados";NZ=true;$("nzs").classList.add("open");render();window.scrollTo(0,0)}
 else if(a==="pt"){PT=b.dataset.k;render()}
 else if(a==="newo")newOrder(id);
@@ -2194,7 +2194,7 @@ var CATSHOWH=false;
 function catGroups(all){var L=P.filter(function(p){return (p.price||0)>0&&(all||!p.hideCat)});return groupBySup(L,function(p){return brandOf(p)||"Otros"},"Otros")}
 function vCat(){var b=bizInfo(),G=catGroups(false),nh=P.filter(function(p){return p.hideCat}).length;
 var h='<h2 style="margin-bottom:2px">Catálogo</h2><p class="sub">Tus productos con foto y precio. Se arma solo con los precios que tenés cargados en este momento.</p>';
-h+='<button class="p" data-a="catpdf" style="width:100%">Compartir catálogo en PDF (completo)</button><button data-a="catshare" style="width:100%;margin-top:8px">Compartir como imágenes (WhatsApp)</button>';
+h+='<button class="p" data-a="cpform" style="width:100%">✨ Catálogo personalizado</button><div style="height:8px"></div><button data-a="catpdf" style="width:100%">Compartir catálogo en PDF (completo)</button><button data-a="catshare" style="width:100%;margin-top:8px">Compartir como imágenes (WhatsApp)</button>';
 h+='<p class="m" style="margin:8px 0 0">Para cambiar o agregar una foto tocá <b>Foto</b> en el producto. Sale con el nombre y el logo de '+esc(b.name||"tu negocio")+'.</p>';
 if(!G.length)return h+'<div class="card"><b>No hay productos con precio</b></div>';
 G.forEach(function(g){h+='<h2 style="margin-top:22px">'+esc(g.k)+' <span class="m" style="font-weight:400">· '+g.items.length+'</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">';
@@ -2210,26 +2210,52 @@ function catPdf(out){var W=595.28,H=841.89,parts=[],len=0,offs=[],n=out.length;f
 return Promise.all(out.map(function(o){return o.blob.arrayBuffer().then(function(ab){return new Uint8Array(ab)})})).then(function(J){add("%PDF-1.4\n");obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,"<< /Type /Pages /Kids ["+out.map(function(_,k){return (3+3*k+1)+" 0 R"}).join(" ")+"] /Count "+n+" >>");
 out.forEach(function(o,k){var im=3+3*k,pg=im+1,ct=im+2,c="q "+W+" 0 0 "+H+" 0 0 cm /Im0 Do Q";offs[im]=len;add(im+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+o.w+" /Height "+o.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+J[k].length+" >>\nstream\n");add(J[k]);add("\nendstream\nendobj\n");obj(pg,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+ct+" 0 R >>");obj(ct,"<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream")});
 var xs=len,N=3+3*n;add("xref\n0 "+N+"\n0000000000 65535 f \n");for(var i=1;i<N;i++)add(("0000000000"+(offs[i]||0)).slice(-10)+" 00000 n \n");add("trailer\n<< /Size "+N+" /Root 1 0 R >>\nstartxref\n"+xs+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})})}
-function catShare(mode){var G=catGroups(false);if(!G.length){toast("No hay productos con precio");return}toast("Armando el catálogo…");
+var CPX={sel:null,pm:"normal"};try{var _cp=JSON.parse(localStorage.getItem("cpx")||"null");if(_cp)CPX=_cp}catch(e){}
+function cpSave(){try{localStorage.setItem("cpx",JSON.stringify(CPX))}catch(e){}}
+function cpGroups(){var m={},o=[];catGroups(false).forEach(function(g){var k=g.k.toUpperCase();if(!m[k]){m[k]={k:k,items:[]};o.push(m[k])}m[k].items=m[k].items.concat(g.items)});o.forEach(function(g){g.items.sort(function(a,b){return catName(a).localeCompare(catName(b),"es")})});return o}
+function cpPrice(p,pm){return pm==="esp"?(p.price2>0?p.price2:p.price):p.price}
+function cpForm(){var G=cpGroups();if(!G.length){toast("No hay productos con precio");return}var sel=CPX.sel?CPX.sel.reduce(function(o,k){o[k]=1;return o},{}):null;
+var h='<h2 style="margin-top:0">Catálogo personalizado</h2><p class="m">Elegí qué marcas y productos van y qué precio mostrar.</p>';
+h+='<b style="display:block;margin-top:10px">Precio</b><div class="chips" style="flex-wrap:wrap">'+[["normal","Precio normal"],["esp","Precio especial"],["sin","Sin precios"]].map(function(r){return '<button class="chip'+(CPX.pm===r[0]?' on':'')+'" data-a="cppm" data-k="'+r[0]+'">'+r[1]+'</button>'}).join('')+'</div>';
+h+='<div class="row sp" style="margin-top:12px"><b>Productos</b><span><button class="s" data-a="cpall" data-k="1">Todos</button> <button class="s" data-a="cpall" data-k="0">Ninguno</button></span></div>';
+G.forEach(function(g,gi){var on=g.items.filter(function(p){return !sel||sel[p.id]}).length;
+h+='<div class="card" style="margin:8px 0;padding:10px"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" class="cpg" data-g="'+gi+'" '+(on===g.items.length?'checked':'')+' style="width:22px;height:22px"><b style="flex:1">'+esc(g.k)+'</b><span class="m cpn" data-g="'+gi+'">'+on+' de '+g.items.length+'</span></label><details><summary class="m" style="margin-top:6px">Elegir productos</summary>'+g.items.map(function(p){return '<label style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><input type="checkbox" class="cpp" data-g="'+gi+'" value="'+p.id+'" '+(!sel||sel[p.id]?'checked':'')+' style="width:20px;height:20px"><span style="flex:1">'+esc(catName(p))+'</span><span class="m">'+money(p.price)+(p.price2>0?' · esp. '+money(p.price2):'')+'</span></label>'}).join('')+'</details></div>'});
+h+='<div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="p" data-a="cpgo" data-k="pdf" style="flex:1 1 100%">Armar PDF</button><button class="s" data-a="cpgo" data-k="img" style="flex:1">Como imágenes</button><button data-a="close" style="flex:1">Cancelar</button></div>';
+sheetOpen(h)}
+function cpRead(){var ids=[],tot=0;document.querySelectorAll(".cpp").forEach(function(c){tot++;if(c.checked)ids.push(c.value)});return ids.length===tot?null:ids}
+function cpCount(gi){var L=document.querySelectorAll('.cpp[data-g="'+gi+'"]'),n=0;L.forEach(function(c){if(c.checked)n++});var s=document.querySelector('.cpn[data-g="'+gi+'"]');if(s)s.textContent=n+" de "+L.length;var g=document.querySelector('.cpg[data-g="'+gi+'"]');if(g){g.checked=n===L.length;g.indeterminate=n>0&&n<L.length}}
+document.addEventListener("change",function(e){var t=e.target;if(!t||!t.classList)return;if(t.classList.contains("cpg")){document.querySelectorAll('.cpp[data-g="'+t.dataset.g+'"]').forEach(function(c){c.checked=t.checked});cpCount(t.dataset.g)}else if(t.classList.contains("cpp"))cpCount(t.dataset.g)});
+function cpAct(a,b){if(a==="cppm"){CPX.pm=b.dataset.k;document.querySelectorAll('[data-a="cppm"]').forEach(function(x){x.classList.toggle("on",x===b)});cpSave();return true}
+if(a==="cpall"){var v=b.dataset.k==="1";document.querySelectorAll(".cpp,.cpg").forEach(function(c){c.checked=v;c.indeterminate=false});document.querySelectorAll(".cpg").forEach(function(g){cpCount(g.dataset.g)});return true}
+if(a==="cpgo"){var ids=cpRead();if(ids&&!ids.length){toast("Elegí al menos un producto");return true}CPX.sel=ids;cpSave();sheetClose();catShare(b.dataset.k==="pdf"?"pdf":"",{sel:ids,pm:CPX.pm});return true}
+return false}
+function catShare(mode,opt){opt=opt||{};var pm=opt.pm||"normal",noP=pm==="sin",selM=opt.sel?opt.sel.reduce(function(o,k){o[k]=1;return o},{}):null;
+var G=cpGroups().map(function(g){return {k:g.k,items:g.items.filter(function(p){return !selM||selM[p.id]})}}).filter(function(g){return g.items.length});if(!G.length){toast("No hay productos para el catálogo");return}toast("Armando el catálogo…");
+var PR=function(p){return cpPrice(p,pm)};
 var b=bizInfo(),all=[];G.forEach(function(g){g.items.forEach(function(p){all.push(p)})});
 Promise.all([catLoadImg(b.logoId?"/_blob/"+b.logoId:"")].concat(all.map(function(p){return catLoadImg(pImg(p))}))).then(function(R){var logo=R[0],IM={};all.forEach(function(p,i){IM[p.id]=R[i+1]});
-var W=1240,H=1754,M=60,COLS=4,GAP=24,CW=(W-2*M-GAP*(COLS-1))/COLS,TH=300,CH=TH+120,F='-apple-system,Segoe UI,Roboto,Arial,sans-serif',NAVY="#1B2A4A",ORG="#C2410C",pages=[],cv,x,y,pn=0;
-function newPage(first){cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);pages.push(cv);pn++;y=M;
-if(first){var hh=170;x.fillStyle=NAVY;x.beginPath();if(x.roundRect)x.roundRect(M,y,W-2*M,hh,18);else x.rect(M,y,W-2*M,hh);x.fill();var tx=M+36;
-if(logo){var lh=120,lw=logo.width*lh/logo.height;if(lw>260){lw=260;lh=logo.height*lw/logo.width}x.fillStyle="#fff";x.beginPath();if(x.roundRect)x.roundRect(M+24,y+(hh-lh)/2-8,lw+16,lh+16,12);else x.rect(M+24,y+(hh-lh)/2-8,lw+16,lh+16);x.fill();x.drawImage(logo,M+32,y+(hh-lh)/2,lw,lh);tx=M+32+lw+36}
-x.fillStyle="#fff";x.textAlign="left";x.font="800 50px "+F;x.fillText(b.name||"Catálogo",tx,y+78);x.font="400 28px "+F;x.fillStyle="#E5E7EB";x.fillText("Catálogo y lista de precios · "+fday(),tx,y+122);
-if(b.phone){x.textAlign="right";x.font="600 26px "+F;x.fillStyle="#fff";x.fillText("WhatsApp "+b.phone,W-M-30,y+122)}y+=hh+40}
-else{x.fillStyle=NAVY;x.textAlign="left";x.font="800 32px "+F;x.fillText(b.name||"Catálogo",M,y+30);x.textAlign="right";x.font="400 22px "+F;x.fillStyle="#4B5563";x.fillText("Catálogo y lista de precios · "+fday(),W-M,y+30);x.fillStyle=NAVY;x.fillRect(M,y+46,W-2*M,4);y+=80}}
-function foot(){x.textAlign="left";x.font="400 20px "+F;x.fillStyle="#4B5563";x.fillText("Precios mayoristas · sujetos a cambio sin previo aviso",M,H-36);x.textAlign="right";x.fillText("Página "+pn,W-M,H-36)}
+var W=1240,H=1754,M=56,COLS=3,GAP=28,CW=(W-2*M-GAP*(COLS-1))/COLS,TH=330,CH=TH+(noP?96:130),F='-apple-system,Segoe UI,Roboto,Arial,sans-serif',NAVY="#1B2A4A",ORG="#C2410C",BG="#F7F3EC",pages=[],cv,x,y,pn=0;
+var SUB=noP?"Catálogo de productos":(pm==="esp"?"Catálogo · precios especiales":"Catálogo y lista de precios");
+function rr(X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)}
+function newPage(first){cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle=BG;x.fillRect(0,0,W,H);pages.push(cv);pn++;y=M;
+if(first){var hh=230;var gr=x.createLinearGradient(0,0,W,0);gr.addColorStop(0,NAVY);gr.addColorStop(1,"#2D4373");x.fillStyle=gr;rr(M,y,W-2*M,hh,24);x.fill();x.fillStyle=ORG;rr(M,y+hh-12,W-2*M,12,6);x.fill();var tx=M+40;
+if(logo){var lh=140,lw=logo.width*lh/logo.height;if(lw>280){lw=280;lh=logo.height*lw/logo.width}x.fillStyle="#fff";rr(M+28,y+(hh-lh)/2-10,lw+20,lh+20,16);x.fill();x.drawImage(logo,M+38,y+(hh-lh)/2,lw,lh);tx=M+38+lw+40}
+x.fillStyle="#fff";x.textAlign="left";x.font="800 58px "+F;x.fillText(b.name||"Catálogo",tx,y+100);x.font="500 30px "+F;x.fillStyle="#F3D9C9";x.fillText(SUB,tx,y+146);x.font="400 24px "+F;x.fillStyle="#C9D2E3";x.fillText(fday(),tx,y+184);
+if(b.phone){x.textAlign="right";x.font="700 28px "+F;x.fillStyle="#fff";x.fillText("WhatsApp "+b.phone,W-M-36,y+184)}y+=hh+44}
+else{x.fillStyle=NAVY;x.textAlign="left";x.font="800 32px "+F;x.fillText(b.name||"Catálogo",M,y+30);x.textAlign="right";x.font="400 22px "+F;x.fillStyle="#4B5563";x.fillText(SUB+" · "+fday(),W-M,y+30);x.fillStyle=ORG;x.fillRect(M,y+48,W-2*M,4);y+=84}}
+function foot(){x.textAlign="left";x.font="400 20px "+F;x.fillStyle="#6B7280";x.fillText(noP?"Consultá precios y stock por WhatsApp"+(b.phone?" · "+b.phone:""):"Precios mayoristas · sujetos a cambio sin previo aviso",M,H-34);x.textAlign="right";x.fillText("Página "+pn,W-M,H-34)}
 function wrap(t,mw){var w=String(t).split(" "),L=[],cu="";w.forEach(function(q){var tt=cu?cu+" "+q:q;if(x.measureText(tt).width>mw&&cu){L.push(cu);cu=q}else cu=tt});if(cu)L.push(cu);return L.slice(0,2)}
+function sec(t){x.textAlign="left";x.fillStyle=NAVY;x.font="800 42px "+F;x.fillText(t,M,y+42);var tw=x.measureText(t).width;x.fillStyle=ORG;rr(M,y+58,Math.max(80,Math.min(tw,260)),6,3);x.fill()}
 newPage(true);
-G.forEach(function(g){if(y+70+CH>H-90){foot();newPage(false)}x.textAlign="left";x.fillStyle=NAVY;x.font="800 40px "+F;x.fillText(g.k,M,y+40);
-var pr=g.items.map(function(p){return p.price}),same=pr.every(function(v){return v===pr[0]});if(same){x.textAlign="right";x.fillStyle=ORG;x.font="800 40px "+F;x.fillText(money(pr[0]),W-M,y+40);var pw=x.measureText(money(pr[0])).width;x.font="400 22px "+F;x.fillStyle="#4B5563";x.fillText("todos a",W-M-pw-14,y+38)}y+=64;
-g.items.forEach(function(p,i){var c=i%COLS;if(c===0&&i>0)y+=CH+GAP;if(c===0&&y+CH>H-90){foot();newPage(false);x.textAlign="left";x.fillStyle=NAVY;x.font="800 30px "+F;x.fillText(g.k+" (sigue)",M,y+30);y+=50}
-var cx=M+c*(CW+GAP),im=IM[p.id];x.fillStyle="#F1EAE0";x.beginPath();if(x.roundRect)x.roundRect(cx,y,CW,TH,14);else x.rect(cx,y,CW,TH);x.fill();
-if(im){var k=Math.min((CW-20)/im.width,(TH-20)/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,cx+(CW-iw)/2,y+(TH-ih)/2,iw,ih)}else{catArt(x,cx,y,CW,TH,p,F)}
-x.textAlign="left";x.fillStyle="#111827";x.font="600 25px "+F;var ln=wrap(catName(p),CW);ln.forEach(function(l,j){x.fillText(l,cx+2,y+TH+34+j*30)});if(!same){x.fillStyle=ORG;x.font="800 28px "+F;x.fillText(money(p.price),cx+2,y+TH+34+ln.length*30+6)}});
-y+=CH+GAP+20});foot();
+G.forEach(function(g){if(y+90+CH>H-90){foot();newPage(false)}sec(g.k);
+var pr=g.items.map(PR),same=!noP&&g.items.length>1&&pr.every(function(v){return v===pr[0]});if(same){x.textAlign="right";x.fillStyle=ORG;x.font="800 40px "+F;x.fillText(money(pr[0]),W-M,y+42);var pw=x.measureText(money(pr[0])).width;x.font="400 22px "+F;x.fillStyle="#4B5563";x.fillText("todos a",W-M-pw-14,y+40)}y+=88;
+g.items.forEach(function(p,i){var c=i%COLS;if(c===0&&i>0)y+=CH+GAP;if(c===0&&y+CH>H-90){foot();newPage(false);sec(g.k+" (sigue)");y+=88}
+var cx=M+c*(CW+GAP),im=IM[p.id];x.save();x.shadowColor="rgba(27,42,74,.14)";x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle="#fff";rr(cx,y,CW,CH,20);x.fill();x.restore();
+x.save();rr(cx+12,y+12,CW-24,TH-12,14);x.clip();x.fillStyle="#F4EEE5";x.fillRect(cx+12,y+12,CW-24,TH-12);
+if(im){var k=Math.min((CW-44)/im.width,(TH-44)/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,cx+(CW-iw)/2,y+12+(TH-12-ih)/2,iw,ih)}else{catArt(x,cx+12,y+12,CW-24,TH-12,p,F)}x.restore();
+x.textAlign="left";x.fillStyle="#111827";x.font="700 27px "+F;var ln=wrap(catName(p),CW-36);ln.forEach(function(l,j){x.fillText(l,cx+18,y+TH+40+j*32)});
+if(!noP&&!same){var ps=money(PR(p));x.font="800 28px "+F;var bw=x.measureText(ps).width+28;x.fillStyle="#FDEBDF";rr(cx+14,y+CH-52,bw,40,20);x.fill();x.fillStyle=ORG;x.fillText(ps,cx+28,y+CH-22)}});
+y+=CH+GAP+24});foot();
 return Promise.all(pages.map(function(c,i){return new Promise(function(res){c.toBlob(function(bl){res({blob:bl,name:"catalogo-"+(i+1)+".jpg",w:c.width,h:c.height})},"image/jpeg",0.9)})}))}).then(function(out){out=out.filter(function(o){return o.blob});if(!out.length){toast("No se pudo armar el catálogo");return}
 if(mode==="pdf"){return catPdf(out).then(function(pb){pdfOut(pb,"catalogo.pdf",true)})}
 var files=null;try{files=out.map(function(o){return new File([o.blob],o.name,{type:"image/jpeg"})})}catch(e){}
