@@ -51,3 +51,10 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
   ubicación del celular, orden por cercanía y botón "Ir" a Google Maps.
 - "Pegar lista" lee líneas "Nombre · Dirección · Teléfono" y ubica cada dirección con Nominatim (1 por segundo).
 - Los clientes pueden guardar su ubicación (lat, lng) desde su ficha ("Guardar ubicación acá").
+
+## Mínimos y pedido a Chui
+- Solo los productos de Chui usan stock mínimo. `min` = semana normal; `min3` (opcional) = semana que toca Zona 3
+  (cada 15 días). `z3Plan()` lo deduce de la última semana con ventas en Zona 3; en Proveedores se puede
+  cambiar a mano para esa semana (`settings/zona3`).
+- `sync/minimos.json` + `.github/workflows/minimos.yml` (solo manual) cargan los mínimos en Firestore.
+- `sync/pedido.mjs datos.json Chui` arma el pedido con las mismas funciones de la app (lo usa el aviso de los jueves).

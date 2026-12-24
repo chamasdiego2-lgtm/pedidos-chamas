@@ -1,0 +1,22 @@
+name: Cargar mínimos
+# Solo a mano: guarda en la app los mínimos de sync/minimos.json.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  cargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: sync
+        run: npm install --no-audit --no-fund --silent
+      - name: Cargar
+        run: node sync/minimos.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
