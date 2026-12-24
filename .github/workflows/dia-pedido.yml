@@ -1,0 +1,31 @@
+name: Cambiar día de pedido
+# Solo a mano: cambia el día de pedido de un proveedor.
+on:
+  workflow_dispatch:
+    inputs:
+      proveedor:
+        description: "Nombre del proveedor"
+        required: true
+      dia:
+        description: "0 = domingo … 6 = sábado"
+        required: true
+permissions:
+  contents: read
+jobs:
+  cargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: sync
+        run: npm install --no-audit --no-fund --silent
+      - name: Cambiar
+        run: node sync/dia-pedido.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          PROVEEDOR: ${{ github.event.inputs.proveedor }}
+          DIA: ${{ github.event.inputs.dia }}

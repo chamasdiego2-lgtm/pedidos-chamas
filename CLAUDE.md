@@ -57,4 +57,4 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
   (cada 15 días). `z3Plan()` lo deduce de la última semana con ventas en Zona 3; en Proveedores se puede
   cambiar a mano para esa semana (`settings/zona3`).
 - `sync/minimos.json` + `.github/workflows/minimos.yml` (solo manual) cargan los mínimos en Firestore.
-- `sync/pedido.mjs datos.json Chui` arma el pedido con las mismas funciones de la app (lo usa el aviso de los jueves).
+- `sync/pedido.mjs datos.json Chui` arma el pedido con las mismas funciones de la app (lo usa el aviso de los viernes).
