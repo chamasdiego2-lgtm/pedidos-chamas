@@ -1,0 +1,27 @@
+name: Borrar proveedor
+# Solo a mano: borra un proveedor sin movimientos y saca sus marcas asignadas.
+on:
+  workflow_dispatch:
+    inputs:
+      proveedor:
+        description: "Nombre del proveedor"
+        required: true
+permissions:
+  contents: read
+jobs:
+  borrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: sync
+        run: npm install --no-audit --no-fund --silent
+      - name: Borrar
+        run: node sync/borrar-proveedor.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          PROVEEDOR: ${{ github.event.inputs.proveedor }}
