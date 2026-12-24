@@ -2255,7 +2255,7 @@ var G=cpGroups().map(function(g){return {k:g.k,items:g.items.filter(function(p){
 var PR=function(p){return cpPrice(p,pm)};
 var b=bizInfo(),all=[];G.forEach(function(g){g.items.forEach(function(p){all.push(p)})});
 Promise.all([catLoadImg(b.logoId?"/_blob/"+b.logoId:"")].concat(all.map(function(p){return catLoadImg(pImg(p))}))).then(function(R){var logo=R[0],IM={};all.forEach(function(p,i){IM[p.id]=R[i+1]});
-var W=1240,H=1754,M=56,COLS=3,GAP=28,CW=(W-2*M-GAP*(COLS-1))/COLS,TH=330,CH=TH+(noP?96:130),F='-apple-system,Segoe UI,Roboto,Arial,sans-serif',NAVY="#1B2A4A",ORG="#C2410C",BG="#F7F3EC",pages=[],cv,x,y,pn=0;
+var W=1240,H=1754,M=56,COLS=3,GAP=28,CW=(W-2*M-GAP*(COLS-1))/COLS,TH=300,CH=TH+(noP?96:126),F='-apple-system,Segoe UI,Roboto,Arial,sans-serif',NAVY="#1B2A4A",ORG="#C2410C",BG="#F7F3EC",pages=[],cv,x,y,pn=0;
 var SUB=noP?"Catálogo de productos":(pm==="esp"?"Catálogo · precios especiales":"Catálogo y lista de precios");
 function rr(X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)}
 function newPage(first){cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle=BG;x.fillRect(0,0,W,H);pages.push(cv);pn++;y=M;
@@ -2269,7 +2269,7 @@ function wrap(t,mw){var w=String(t).split(" "),L=[],cu="";w.forEach(function(q){
 function wrap2(t,mw,mx){var w=String(t).split(" "),L=[],cu="";w.forEach(function(q){var tt=cu?cu+" "+q:q;if(x.measureText(tt).width>mw&&cu){L.push(cu);cu=q}else cu=tt});if(cu)L.push(cu);if(L.length>mx){L=L.slice(0,mx);L[mx-1]+="…"}return L}
 function sec(t){x.textAlign="left";x.fillStyle=NAVY;x.font="800 42px "+F;x.fillText(t,M,y+42);var tw=x.measureText(t).width;x.fillStyle=ORG;rr(M,y+58,Math.max(80,Math.min(tw,260)),6,3);x.fill()}
 newPage(true);
-G.forEach(function(g){var E=vCluster(g.items),hasV=E.some(function(e){return e.v}),CHg=CH+(hasV?100:0);if(y+90+CHg>H-90){foot();newPage(false)}sec(g.k);
+G.forEach(function(g){var E=vCluster(g.items),hasV=E.some(function(e){return e.v&&e.items.length>3}),CHg=CH+(hasV?84:E.some(function(e){return e.v})?34:0);if(y+90+CHg>H-90){foot();newPage(false)}sec(g.k);
 var pr=g.items.map(PR),same=!noP&&g.items.length>1&&pr.every(function(v){return v===pr[0]});if(same){x.textAlign="right";x.fillStyle=ORG;x.font="800 40px "+F;x.fillText(money(pr[0]),W-M,y+42);var pw=x.measureText(money(pr[0])).width;x.font="400 22px "+F;x.fillStyle="#4B5563";x.fillText("todos a",W-M-pw-14,y+40)}y+=88;
 E.forEach(function(e,i){var c=i%COLS;if(c===0&&i>0)y+=CHg+GAP;if(c===0&&y+CHg>H-90){foot();newPage(false);sec(g.k+" (sigue)");y+=88}
 var its=e.v?e.items:[e.p],p=its.filter(function(q){return IM[q.id]})[0]||its[0],cx=M+c*(CW+GAP),im=IM[p.id];x.save();x.shadowColor="rgba(27,42,74,.14)";x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle="#fff";rr(cx,y,CW,CHg,20);x.fill();x.restore();
@@ -2278,7 +2278,7 @@ if(im){var k=Math.min((CW-44)/im.width,(TH-44)/im.height),iw=im.width*k,ih=im.he
 x.textAlign="left";x.fillStyle="#111827";x.font="700 27px "+F;var ln=wrap(e.v?e.base:catName(p),CW-36);ln.forEach(function(l,j){x.fillText(l,cx+18,y+TH+40+j*32)});
 if(e.v){x.font="500 21px "+F;x.fillStyle="#4B5563";var fl=wrap2(its.map(vFl).join(" · "),CW-36,4);fl.forEach(function(l,j){x.fillText(l,cx+18,y+TH+40+ln.length*32+4+j*25)})}
 if(!noP&&!same){var vs=its.map(PR),mn=Math.min.apply(null,vs),eq=vs.every(function(v){return v===vs[0]}),ps=(eq?"":"desde ")+money(mn);x.font="800 28px "+F;var bw=x.measureText(ps).width+28;x.fillStyle="#FDEBDF";rr(cx+14,y+CHg-52,bw,40,20);x.fill();x.fillStyle=ORG;x.fillText(ps,cx+28,y+CHg-22)}});
-y+=CHg+GAP+24});foot();
+y+=CHg+GAP+8});foot();
 return Promise.all(pages.map(function(c,i){return new Promise(function(res){c.toBlob(function(bl){res({blob:bl,name:"catalogo-"+(i+1)+".jpg",w:c.width,h:c.height})},"image/jpeg",0.9)})}))}).then(function(out){out=out.filter(function(o){return o.blob});if(!out.length){toast("No se pudo armar el catálogo");return}
 if(mode==="pdf"){return catPdf(out).then(function(pb){pdfOut(pb,"catalogo.pdf",true)})}
 var files=null;try{files=out.map(function(o){return new File([o.blob],o.name,{type:"image/jpeg"})})}catch(e){}
