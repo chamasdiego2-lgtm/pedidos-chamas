@@ -1,0 +1,32 @@
+name: Ocultar marca del catálogo
+# Solo a mano: oculta (o vuelve a mostrar) del catálogo todos los productos de una marca.
+on:
+  workflow_dispatch:
+    inputs:
+      marca:
+        description: "Marca (ej: QUENTO)"
+        required: true
+      mostrar:
+        description: "si = volver a mostrar"
+        required: false
+        default: "no"
+permissions:
+  contents: read
+jobs:
+  ocultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: sync
+        run: npm install --no-audit --no-fund --silent
+      - name: Cambiar
+        run: node sync/ocultar-marca.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MARCA: ${{ github.event.inputs.marca }}
+          MOSTRAR: ${{ github.event.inputs.mostrar }}
