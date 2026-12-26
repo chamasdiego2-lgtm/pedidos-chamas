@@ -93,4 +93,5 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
 ## Conciliar clientes con contactos
 - En Clientes, chip "📇 Conciliar con mis contactos" (`ct*`): Diego elige un archivo .vcf exportado de sus contactos;
   se lee en el dispositivo (no se sube ni se guarda), sugiere el contacto de cada cliente y guarda solo los
-  teléfonos que él confirma (`clients.phone`).
+  teléfonos que él confirma (`clients.phone`). Busca también por teléfono; a los clientes con nombre de negocio les guarda
+  `clients.saludo` con el nombre de pila del contacto (el que ve en WhatsApp).
