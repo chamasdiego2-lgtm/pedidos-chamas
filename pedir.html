@@ -1,0 +1,88 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hacé tu pedido</title><meta name="robots" content="noindex">
+<style>
+:root{--acc:#17866a;--acc2:#C2410C;--ink:#17212f;--mut:#5d6b7e;--line:#e3e8ef;--bg:#f6f4ef;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:110px}
+header{background:#1B2A4A;color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 16px;border-bottom:5px solid var(--acc2)}
+header h1{margin:0;font-size:1.5rem}header p{margin:4px 0 0;color:#d7deea}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.srch{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.srch input{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px}.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:.88rem;color:var(--ink)}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+h2.br{margin:18px 2px 8px;font-size:1.25rem;color:#1B2A4A}h2.br:after{content:"";display:block;width:60px;height:4px;background:var(--acc2);border-radius:2px;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:680px){.grid{grid-template-columns:1fr 1fr}}@media(min-width:1000px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(27,42,74,.08);overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;gap:12px;padding:12px}.ph{width:92px;height:92px;flex:none;border-radius:10px;background:radial-gradient(circle at 50% 38%,#fff 0,#f3efe9 55%,#dcd3c6 100%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph img{max-width:84%;max-height:86%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(40,30,20,.22))}.ph img.w{mix-blend-mode:multiply;filter:none;max-width:100%;max-height:100%}.ph span{font-size:2rem}
+.nm{font-weight:700;line-height:1.2}.ds{font-size:.82rem;color:var(--mut);margin-top:3px;font-style:italic}.pr{color:var(--acc2);font-weight:800;margin-top:4px}
+.bd{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.bd span{font-size:.7rem;font-weight:700;background:#E6EEF8;color:#1B3F73;border-radius:999px;padding:2px 8px}.bd span.v{background:#E3F2E1;color:#2E6B2A}
+.rows{border-top:1px solid var(--line)}.rw{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}.rw:last-child{border-bottom:0}.rw .fl{flex:1;min-width:0}.rw .fp{font-size:.78rem;color:var(--mut)}
+.q{display:flex;align-items:center;gap:4px}.q button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:1.2rem;color:var(--ink)}.q button.pl{background:var(--acc);border-color:var(--acc);color:#fff}
+.q input{width:46px;height:38px;text-align:center;font-size:16px;border:1px solid var(--line);border-radius:10px}
+.rw.on{background:#f0f8f5}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.bar .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px}.bar b{font-size:1.15rem}
+.btn{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:700;background:var(--acc);color:#fff;font-size:1rem}.btn:disabled{opacity:.45}.btn.s{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.ov{position:fixed;inset:0;background:rgba(15,22,34,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}.ov.open{display:flex}
+.sh{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+@media(min-width:680px){.ov{align-items:center}.sh{border-radius:18px}}
+.li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.m{color:var(--mut);font-size:.85rem}.msg{max-width:560px;margin:40px auto;background:#fff;border-radius:16px;padding:24px;text-align:center;box-shadow:0 2px 10px rgba(27,42,74,.08)}
+</style></head><body>
+<header><h1 id="hn">Hacé tu pedido</h1><p id="hs">Cargando…</p></header>
+<main id="app"></main>
+<div class="bar" id="bar" hidden><div class="in"><span style="flex:1"><span class="m" id="bn"></span><br><b id="bt"></b></span><button class="btn" id="bgo">Revisar y enviar</button></div></div>
+<div class="ov" id="ov"><div class="sh" id="sh"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+var T=new URLSearchParams(location.search).get("c")||"",fs=null,CAT=null,NAME="",GEN=false,Q={},F="",BR="",NOTA="",ME={n:"",t:""};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return "$"+Math.round(n||0).toLocaleString("es-AR")}
+function nrm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function save(){try{localStorage.setItem("pw_"+T,JSON.stringify({q:Q,n:NOTA,me:ME}))}catch(e){}}
+function load(){try{var x=JSON.parse(localStorage.getItem("pw_"+T)||"null");if(x){Q=x.q||{};NOTA=x.n||"";ME=x.me||ME}}catch(e){}}
+function fail(t){$("hs").textContent="";$("app").innerHTML='<div class="msg"><h2 style="margin-top:0">😕 '+esc(t)+'</h2><p class="m">Pedile a tu distribuidor un link nuevo.</p></div>'}
+if(!T||!/^[a-f0-9]{20,}$/.test(T)){fail("Este link no es válido");return}
+try{firebase.initializeApp(window.FB_CONFIG);fs=firebase.firestore()}catch(e){fail("No se pudo abrir el catálogo");return}
+Promise.all([fs.collection("links").doc(T).get(),fs.collection("pub").doc("catalogo").get()]).then(function(r){
+ if(!r[0].exists){fail("Este link ya no funciona");return}if(!r[1].exists){fail("El catálogo todavía no está listo");return}
+ var ld=r[0].data()||{};GEN=!!ld.general;NAME=GEN?(ME.n||""):(ld.name||"");CAT=r[1].data()||{};var ok={};(CAT.items||[]).forEach(function(p){ok[p.id]=p});Object.keys(Q).forEach(function(k){if(!ok[k])delete Q[k]});
+ $("hn").textContent=(CAT.biz&&CAT.biz.name)||"Hacé tu pedido";$("hs").textContent="Hola"+(NAME?" "+NAME:"")+" 👋 Elegí las cantidades y enviá tu pedido.";document.title="Pedido · "+((CAT.biz&&CAT.biz.name)||"");draw()
+}).catch(function(){fail("No se pudo abrir el catálogo. Revisá tu conexión.")});
+load();
+function byId(id){return (CAT.items||[]).filter(function(p){return p.id===id})[0]}
+function groups(){var L=(CAT.items||[]).filter(function(p){if(BR&&p.b!==BR)return false;if(F){var t=nrm(p.b+" "+p.n+" "+(p.g||"")+" "+(p.f||""));return nrm(F).split(/\s+/).every(function(w){return t.indexOf(w)>=0})}return true});
+var out=[],m={};L.forEach(function(p){var bk=p.b;if(!m[bk]){m[bk]={b:bk,cards:[],cm:{}};out.push(m[bk])}var g=m[bk];var key=p.g?p.g.toLowerCase():"__"+p.id;if(!g.cm[key]){g.cm[key]={g:p.g||p.n,items:[]};g.cards.push(g.cm[key])}g.cm[key].items.push(p)});return out}
+function photo(its){var p=its.filter(function(x){return x.img})[0];if(!p)return '<div class="ph"><span>🛒</span></div>';return '<div class="ph"><img src="'+esc(p.img)+'" alt="'+esc(p.g||p.n)+'" loading="lazy"'+(/-w\.jpg$/.test(p.img)?' class="w"':(/\.png$/.test(p.img)?'':' class="w" style="mix-blend-mode:normal"'))+'></div>'}
+function qrow(p,label){var q=Q[p.id]||0;return '<div class="rw'+(q>0?' on':'')+'" id="r_'+p.id+'"><div class="fl">'+esc(label)+'<div class="fp">'+money(p.pr)+'</div></div><div class="q"><button data-m="'+p.id+'" aria-label="Quitar uno de '+esc(label)+'">−</button><input inputmode="numeric" type="number" min="0" data-i="'+p.id+'" value="'+(q||"")+'" placeholder="0" aria-label="Cantidad de '+esc(label)+'"><button class="pl" data-p="'+p.id+'" aria-label="Agregar uno de '+esc(label)+'">+</button></div></div>'}
+function draw(){var brs={};(CAT.items||[]).forEach(function(p){brs[p.b]=1});
+var h='<div class="srch"><input id="q" type="search" placeholder="Buscar producto o sabor" value="'+esc(F)+'" aria-label="Buscar producto"><div class="chips"><button class="chip'+(!BR?' on':'')+'" data-b="">Todo</button>'+Object.keys(brs).sort().map(function(b){return '<button class="chip'+(BR===b?' on':'')+'" data-b="'+esc(b)+'">'+esc(b)+'</button>'}).join('')+'</div></div><div id="list">'+listHtml()+'</div><p class="m" style="text-align:center;margin-top:20px">Los precios pueden cambiar. Tu distribuidor confirma el pedido antes de entregarlo.</p>';
+$("app").innerHTML=h;bar()}
+function listHtml(){var G=groups();if(!G.length)return '<p class="m" style="text-align:center;margin:30px 0">No encontré productos con eso.</p>';
+return G.map(function(g){return '<h2 class="br">'+esc(g.b)+'</h2><div class="grid">'+g.cards.map(function(c){var its=c.items,p0=its[0],prs=its.map(function(x){return x.pr}),mn=Math.min.apply(null,prs),eq=prs.every(function(v){return v===prs[0]});
+ var bd=(p0.bd||[]).map(function(b){return '<span'+(b==="Vegano"?' class="v"':'')+'>'+esc(b)+'</span>'}).join('');
+ return '<div class="card"><div class="top">'+photo(its)+'<div style="min-width:0"><div class="nm">'+esc(c.g)+'</div>'+(bd?'<div class="bd">'+bd+'</div>':'')+(p0.d?'<div class="ds">'+esc(p0.d)+'</div>':'')+'<div class="pr">'+(eq?'':'desde ')+money(mn)+(its.length>1?' <span class="m" style="font-weight:400">· '+its.length+' sabores</span>':'')+'</div></div></div><div class="rows">'+(its.length>1?its.map(function(p){return qrow(p,p.f||p.n)}).join(''):qrow(p0,"Cantidad"))+'</div></div>'}).join('')+'</div>'}).join('')}
+function tot(){var n=0,t=0;Object.keys(Q).forEach(function(k){var p=byId(k);if(p&&Q[k]>0){n+=Q[k];t+=Q[k]*p.pr}});return {n:n,t:t}}
+function bar(){var x=tot();$("bar").hidden=!(x.n>0);$("bn").textContent=x.n+" unidad"+(x.n!==1?"es":"");$("bt").textContent=money(x.t)}
+function setQ(id,v){v=Math.max(0,Math.min(9999,Math.round(+v||0)));if(v)Q[id]=v;else delete Q[id];var r=$("r_"+id);if(r){r.classList.toggle("on",v>0);var i=r.querySelector("input");if(i&&document.activeElement!==i)i.value=v||""}save();bar()}
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.p){setQ(b.dataset.p,(Q[b.dataset.p]||0)+1);return}if(b.dataset.m){setQ(b.dataset.m,(Q[b.dataset.m]||0)-1);return}
+ if(b.dataset.b!=null&&b.classList.contains("chip")){BR=b.dataset.b;draw();return}
+ if(b.id==="bgo"){review();return}if(b.id==="xcl"){$("ov").classList.remove("open");return}if(b.id==="send"){send(b);return}
+ if(b.dataset.rm){setQ(b.dataset.rm,0);review();var l=$("list");if(l)l.innerHTML=listHtml();return}});
+document.addEventListener("input",function(e){var t=e.target;if(t.id==="q"){F=t.value;$("list").innerHTML=listHtml();return}if(t.dataset&&t.dataset.i){setQ(t.dataset.i,t.value);return}if(t.id==="nota"){NOTA=t.value.slice(0,500);save()}if(t.id==="men"){ME.n=t.value.slice(0,80);save()}if(t.id==="met"){ME.t=t.value.slice(0,30);save()}});
+$("ov").addEventListener("click",function(e){if(e.target.id==="ov")$("ov").classList.remove("open")});
+function review(){var x=tot(),h='<h2 style="margin-top:0">Tu pedido</h2>';Object.keys(Q).forEach(function(k){var p=byId(k);if(!p||!(Q[k]>0))return;h+='<div class="li"><span><b>'+Q[k]+' ×</b> '+esc(p.g?p.g+" "+(p.f||""):p.n)+'<br><span class="m">'+money(p.pr)+' c/u</span></span><span style="text-align:right"><b>'+money(Q[k]*p.pr)+'</b><br><button class="btn s" style="padding:4px 10px;font-size:.8rem;margin-top:4px" data-rm="'+p.id+'">Quitar</button></span></div>'});
+h+='<div class="li" style="border:0"><b>Total estimado</b><b>'+money(x.t)+'</b></div>'+(GEN?'<label class="m" for="men">Nombre de tu negocio *</label><input id="men" maxlength="80" value="'+esc(ME.n)+'" placeholder="Ej: Dietética Canela" style="width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px"><label class="m" for="met">Tu teléfono (WhatsApp) *</label><input id="met" type="tel" maxlength="30" value="'+esc(ME.t)+'" placeholder="Ej: 358 412-3456" style="width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">':'')+'<label class="m" for="nota">Comentarios (opcional)</label><label class="m" for="nota">Comentarios (opcional)</label><textarea id="nota" rows="3" maxlength="500" placeholder="Ej: entregar el martes a la tarde">'+esc(NOTA)+'</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn s" id="xcl" style="flex:1">Seguir eligiendo</button><button class="btn" id="send" style="flex:2"'+(x.n?'':' disabled')+'>Enviar pedido</button></div>';
+$("sh").innerHTML=h;$("ov").classList.add("open")}
+function send(b){if(GEN&&(!String(ME.n).trim()||String(ME.t).replace(/\D/g,"").length<6)){alert("Completá el nombre de tu negocio y tu teléfono, así sabemos de quién es el pedido.");return}var items=[];Object.keys(Q).forEach(function(k){if(byId(k)&&Q[k]>0)items.push({pid:k,qty:Q[k]})});if(!items.length)return;b.disabled=true;b.textContent="Enviando…";
+var doc={t:T,items:items,nota:String(NOTA||"").slice(0,500),ts:Date.now(),estado:"nuevo"};if(GEN){doc.cli=String(ME.n).trim().slice(0,80);doc.tel=String(ME.t).trim().slice(0,30)}fs.collection("pedidosweb").add(doc).then(function(){var ph=(CAT.biz&&CAT.biz.phone||"").replace(/\D/g,"");if(ph&&ph.length<=10)ph="549"+ph.replace(/^0/,"");
+ Q={};NOTA="";save();$("ov").classList.remove("open");$("bar").hidden=true;
+ $("app").innerHTML='<div class="msg"><h2 style="margin-top:0">✅ ¡Pedido enviado!</h2><p>Gracias'+(GEN?(ME.n?", "+esc(ME.n):""):(NAME?", "+esc(NAME):""))+'. Tu distribuidor lo va a revisar y confirmar.</p>'+(ph?'<p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+ph+'?text='+encodeURIComponent("Hola! Te mandé un pedido por el link 👍")+'">Avisar por WhatsApp</a></p>':'')+'<p><button class="btn s" onclick="location.reload()">Hacer otro pedido</button></p></div>'
+}).catch(function(){b.disabled=false;b.textContent="Enviar pedido";alert("No se pudo enviar. Revisá tu conexión y probá de nuevo.")})}
+})();
+</script></body></html>

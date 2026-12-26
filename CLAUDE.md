@@ -72,3 +72,13 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
   Stock y Todo; filtros por período, forma de pago y tipo; botón "Descargar para Excel" (CSV con `;`).
 - Plata usa las mismas reglas que `cajaAll()` (el saldo final de la planilla coincide con la caja).
 - Stock: entradas por remitos y salidas por ventas (los cambios de stock a mano no se registran).
+
+## Link de pedidos para clientes
+- `pedir.html`: página pública (sin login) donde el cliente ve el catálogo con precios normales, elige cantidades,
+  deja un comentario y envía. Lee `links/{código}` y `pub/catalogo`; escribe en `pedidosweb` (estado "nuevo").
+- Link general (para listas de difusión): `settings/pedlink.t` → `links/{t}` con `general:true`; el cliente escribe
+  el nombre del negocio y su teléfono. Link propio por cliente: `clients.lk` → `links/{t}` con `cid`.
+- La app publica `pub/catalogo` sola (`pubSync`, solo productos visibles en el catálogo con precio).
+- En Pedidos: "🔗 Pedidos por link" para revisar; busca el cliente por link, teléfono o nombre; "Pasar a Pedidos"
+  crea el pedido (`src:"link"`), pregunta si sumarlo a uno pendiente.
+- Reglas de Firestore en `firestore.rules` (se pegan a mano en la consola de Firebase).
