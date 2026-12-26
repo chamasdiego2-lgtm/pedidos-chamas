@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}@media(min-width:760px){.ppg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}.ppmsg{position:sticky;top:0}}
 .ppg .ppmsg{margin-bottom:12px}
-.mvt{border-collapse:collapse;font-size:.82rem;min-width:640px;width:100%}.mvt th{position:sticky;top:0;background:var(--bg);text-align:left;padding:8px;border-bottom:2px solid var(--line);z-index:1}.mvt td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.mvt tbody tr:nth-child(even){background:rgba(0,0,0,.025)}.mvt .n{text-align:right;white-space:nowrap}.mvt .nw{white-space:nowrap}.mvt .pos{color:var(--ok)}
+.mvl{border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);overflow:hidden}.mvr{padding:7px 10px;border-bottom:1px solid var(--line)}.mvr:last-child{border-bottom:0}.mvr:nth-child(even){background:rgba(0,0,0,.025)}.mv1{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.86rem}.mvd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mv1 b{white-space:nowrap}.mv1 .pos{color:var(--ok)}.mv2{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;color:var(--mut,#6b7280);margin-top:1px}.mv2 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mv2 span:last-child{white-space:nowrap}
 </style></head><body>
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
@@ -395,9 +395,10 @@ if(tab==="mp")h+='<p class="m" style="font-size:.8rem">Son los movimientos de tu
 if(isS)h+='<p class="m" style="font-size:.8rem">Entradas por remitos de compra y salidas por ventas. Los cambios de stock que hacés a mano no quedan registrados, así que no aparecen acá.</p>';
 h+='<button class="s" data-a="mvcsv" style="width:100%;margin:6px 0">⬇ Descargar para Excel</button>';
 if(!L.length)return h+'<p class="m">No hay movimientos con estos filtros.</p>';
-h+='<div style="overflow:auto;-webkit-overflow-scrolling:touch;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff)"><table class="mvt"><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th>'+(isS?'':'<th>Pago</th>')+'<th class="n">'+lE.replace("s","").replace("Cargo","Cargo")+'</th><th class="n">'+lS.replace(/s$/,"")+'</th>'+(tab==="plata"?'<th class="n">Saldo</th>':'')+'</tr></thead><tbody>';
-L.slice(0,MVX.lim).forEach(function(r){h+='<tr><td class="nw">'+mvDate(r.ts)+'</td><td class="nw">'+esc(r.t)+'</td><td>'+esc(r.d)+'</td>'+(isS?'':'<td class="nw">'+esc(r.p||"")+'</td>')+'<td class="n pos">'+f(r.e,r.u)+'</td><td class="n neg">'+f(r.s,r.u)+'</td>'+(tab==="plata"?'<td class="n">'+(r.sal!=null?money(r.sal):"")+'</td>':'')+'</tr>'});
-h+='</tbody></table></div>';
+h+='<div class="mvl">';
+L.slice(0,MVX.lim).forEach(function(r){var v=r.e?r.e:r.s,pos=!!r.e,amt=r.u?((pos?"+":"−")+v+" u"):((pos?"+ ":"− ")+money(v));
+h+='<div class="mvr"><div class="mv1"><span class="mvd">'+esc(r.d)+'</span><b class="'+(pos?'pos':'neg')+'">'+amt+'</b></div><div class="mv2"><span>'+mvDate(r.ts).slice(0,5)+' '+mvDate(r.ts).slice(9)+' · '+esc(r.t)+(r.p&&!isS?' · '+esc(r.p):'')+'</span>'+(tab==="plata"&&r.sal!=null?'<span>Saldo '+money(r.sal)+'</span>':'')+'</div></div>'});
+h+='</div>';
 if(L.length>MVX.lim)h+='<button class="s" data-a="mvmore" style="width:100%;margin-top:8px">Ver más ('+(L.length-MVX.lim)+' restantes)</button>';
 return h}
 function mvCsv(){var L=mvFilter(mvRows()).sort(function(a,b){return (a.ts||0)-(b.ts||0)}),q=function(v){v=String(v==null?"":v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
