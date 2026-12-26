@@ -2,7 +2,7 @@
 
 App de gestión de una distribuidora mayorista (pedidos, ventas, caja, stock, remitos,
 cuentas corrientes, zonas/pueblos, catálogo, vehículo). La usa el dueño (Diego) desde
-su iPhone, agregada a la pantalla de inicio. No tiene PC.
+su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensar las pantallas para los dos.
 
 ## Cómo está armada
 - `index.html`: toda la app (HTML + CSS + JS en un solo archivo). Viene del artefacto de

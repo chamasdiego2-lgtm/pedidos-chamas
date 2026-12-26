@@ -2,6 +2,7 @@
 .ppg .ppmsg{margin-bottom:12px}
 .mvs{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.84rem;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;overflow:hidden}.mvs th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--line);font-size:.75rem;color:var(--mut,#6b7280)}.mvs th:nth-child(1){width:46px}.mvs th:nth-child(3),.mvs th:nth-child(4){width:80px}.mvs td{padding:7px 6px;border-bottom:1px solid var(--line)}.mvs tbody tr:nth-child(even){background:rgba(0,0,0,.025)}.mvs .n{text-align:right;white-space:nowrap}.mvs .nw{white-space:nowrap;color:var(--mut,#6b7280)}.mvs .mvd{white-space:normal;word-break:break-word;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;border-bottom:0}.mvs td.n{font-size:.74rem;padding-left:2px;padding-right:4px}.mvs .pos{color:var(--ok)}.mvl{border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);overflow:hidden}.mvr{padding:7px 10px;border-bottom:1px solid var(--line)}.mvr:last-child{border-bottom:0}.mvr:nth-child(even){background:rgba(0,0,0,.025)}.mv1{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.86rem}.mvd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mv1 b{white-space:nowrap}.mv1 .pos{color:var(--ok)}.mv2{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;color:var(--mut,#6b7280);margin-top:1px}.mv2 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mv2 span:last-child{white-space:nowrap}
 .mvs.mv5{font-size:.8rem}.mvs.mv5 th:nth-child(1){width:38px}.mvs.mv5 th:nth-child(3),.mvs.mv5 th:nth-child(4){width:68px}.mvs.mv5 th:nth-child(5){width:80px}.mvs.mv5 td{padding:7px 3px}.mvs.mv5 td.n{font-size:.68rem}
+.mvwide{display:none}@media(min-width:900px){.mvwide{display:block;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);overflow:auto;max-height:75vh}.mvmob{display:none}.mvwide .mvt{min-width:0;font-size:.9rem}}
 </style></head><body>
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
@@ -396,6 +397,9 @@ if(tab==="mp")h+='<p class="m" style="font-size:.8rem">Son los movimientos de tu
 if(isS)h+='<p class="m" style="font-size:.8rem">Entradas por remitos de compra y salidas por ventas. Los cambios de stock que hacés a mano no quedan registrados, así que no aparecen acá.</p>';
 h+='<button class="s" data-a="mvcsv" style="width:100%;margin:6px 0">⬇ Descargar para Excel</button>';
 if(!L.length)return h+'<p class="m">No hay movimientos con estos filtros.</p>';
+h+='<div class="mvwide"><table class="mvt"><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th>'+(isS?'':'<th>Pago</th>')+'<th class="n">Entra</th><th class="n">Sale</th>'+(tab==="plata"?'<th class="n">Saldo</th>':'')+'</tr></thead><tbody>';
+L.slice(0,MVX.lim).forEach(function(r){h+='<tr><td class="nw">'+mvDate(r.ts)+'</td><td class="nw">'+esc(r.t)+'</td><td>'+esc(r.d)+'</td>'+(isS?'':'<td class="nw">'+esc(r.p||"")+'</td>')+'<td class="n pos">'+f(r.e,r.u)+'</td><td class="n neg">'+f(r.s,r.u)+'</td>'+(tab==="plata"?'<td class="n"><b>'+(r.sal!=null?money(r.sal):"")+'</b></td>':'')+'</tr>'});
+h+='</tbody></table></div><div class="mvmob">';
 h+='<button class="s" data-a="mvdet" style="width:100%;margin:0 0 6px">'+(MVX.det?'Ver menos detalles':'Ver más detalles')+'</button>';
 h+='<p class="m" style="font-size:.75rem;margin:0 0 4px">Lo más nuevo arriba.</p>';
 if(!MVX.det){var sc=tab==="plata";h+='<table class="mvs'+(sc?' mv5':'')+'"><thead><tr><th>Fecha</th><th>Detalle</th><th class="n">Entra</th><th class="n">Sale</th>'+(sc?'<th class="n">Saldo</th>':'')+'</tr></thead><tbody>';
@@ -405,7 +409,7 @@ h+='<div class="mvl">';
 L.slice(0,MVX.lim).forEach(function(r){var v=r.e?r.e:r.s,pos=!!r.e,amt=r.u?((pos?"+":"−")+v+" u"):((pos?"+ ":"− ")+money(v));
 h+='<div class="mvr"><div class="mv1"><span class="mvd">'+esc(r.d)+'</span><b class="'+(pos?'pos':'neg')+'">'+amt+'</b></div><div class="mv2"><span>'+mvDate(r.ts).slice(0,5)+' '+mvDate(r.ts).slice(9)+' · '+esc(r.t)+(r.p&&!isS?' · '+esc(r.p):'')+'</span>'+(tab==="plata"&&r.sal!=null?'<span>Saldo '+money(r.sal)+'</span>':'')+'</div></div>'});
 h+='</div>'}
-
+h+='</div>';
 if(L.length>MVX.lim)h+='<button class="s" data-a="mvmore" style="width:100%;margin-top:8px">↓ Ver anteriores ('+(L.length-MVX.lim)+')</button>';
 return h}
 function mvCsv(){var L=mvFilter(mvRows()).sort(function(a,b){return (a.ts||0)-(b.ts||0)}),q=function(v){v=String(v==null?"":v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
