@@ -58,3 +58,11 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
   cambiar a mano para esa semana (`settings/zona3`).
 - `sync/minimos.json` + `.github/workflows/minimos.yml` (solo manual) cargan los mínimos en Firestore.
 - `sync/pedido.mjs datos.json Chui` arma el pedido con las mismas funciones de la app (lo usa el aviso de los viernes).
+
+## Pegar pedido
+- Botón "📋 Pegar pedido" en Pedidos (funciones `pp*`). Lee el mensaje de WhatsApp sin IA: compara palabras con los
+  productos (errores de escritura, abreviaturas, plurales, números en letras, "caja" = `box` del producto).
+- Seguro → verde; dudoso → opciones; no reconocido → buscar. No deja guardar con algo sin resolver.
+- Precio = último precio que pagó ese cliente (ventas); si nunca lo compró, el normal.
+- Nombres aprendidos en `settings/alias` (`m: {texto: pid}`); se ven y borran en "Nombres guardados".
+- Si el cliente tiene pedido pendiente, pregunta si sumarlo o crear uno nuevo. Nada se guarda hasta tocar Guardar.
