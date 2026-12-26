@@ -617,9 +617,35 @@ if(sups.length&&R.length)h+='<h2>Sin faltantes</h2><div class="card row">'+sups.
 else if(sups.length)h+='<div class="card row">'+sups.map(function(n){return '<button class="s" data-a="supcfg" data-k="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>';
 return h}
 
+/* ===== Conciliar clientes con contactos del celular (archivo .vcf) ===== */
+var CTX=null;
+function ctParse(txt){var out=[];String(txt||"").replace(/\r\n[ \t]/g,"").split(/BEGIN:VCARD/i).forEach(function(card){var fn="",n="",org="",tels=[];card.split(/\r?\n/).forEach(function(l){var m=l.match(/^([^:;]+)(;[^:]*)?:(.*)$/);if(!m)return;var k=m[1].toUpperCase().replace(/^ITEM\d+\./,""),v=m[3].trim();
+ if(k==="FN")fn=ctUnesc(v);else if(k==="N")n=ctUnesc(v.split(";").reverse().filter(Boolean).join(" "));else if(k==="ORG")org=ctUnesc(v.replace(/;/g," "));else if(k==="TEL"){var d=v.replace(/[^\d+]/g,"");if(d.replace(/\D/g,"").length>=6&&tels.indexOf(v)<0)tels.push(v)}});
+ var name=(fn||n||org).trim();if(name&&tels.length)out.push({name:name,org:org,tel:tels})});return out}
+function ctUnesc(v){return v.replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\n/gi," ").replace(/\\\\/g,"\\")}
+function ctToks(s){return nrm(s).split(/[^a-z0-9ñ]+/).filter(function(w){return w.length>1&&!/^(de|del|la|las|el|los|y|e|sa|srl|sas)$/.test(w)})}
+function ctScore(cn,k){var a=ctToks(cn),b=ctToks(k.name+" "+(k.org||""));if(!a.length||!b.length)return 0;var hit=0;a.forEach(function(w){var best=0;b.forEach(function(t){var v=w===t?1:(w.length>=4&&t.indexOf(w)===0?.9:(t.length>=4&&w.indexOf(t)===0?.85:(Math.max(w.length,t.length)>=5&&ppDL(w,t)<=1?.8:0)));if(v>best)best=v});hit+=best});return hit/a.length-.05*Math.max(0,b.length-a.length)}
+function ctOpen(){CTX={list:null,sel:{},onlyNo:true};pgOpen(ctHtml())}
+function ctMatches(){var K=CTX.list||[];return C.filter(function(c){return !CTX.onlyNo||!c.phone}).map(function(c){var sc=K.map(function(k,i){return {i:i,s:ctScore(c.name,k)}}).filter(function(x){return x.s>=.5}).sort(function(a,b){return b.s-a.s}).slice(0,3);return {c:c,op:sc}}).sort(function(a,b){return (b.op.length?b.op[0].s:0)-(a.op.length?a.op[0].s:0)||a.c.name.localeCompare(b.c.name,"es")})}
+function ctHtml(){var h='<div class="pgin"><div class="row sp" style="margin-bottom:12px"><button data-a="pgback">← Volver</button><b>Clientes y contactos</b><span style="width:80px"></span></div>';
+if(!CTX.list){var sin=C.filter(function(c){return !c.phone}).length;
+h+='<div class="card"><p style="margin-top:0">Tenés <b>'+sin+' de '+C.length+'</b> clientes sin teléfono. Cargá tus contactos y te muestro con quién coincide cada uno, para guardarle el teléfono.</p><p class="m"><b>En el iPhone:</b> abrí la app Contactos → arriba a la izquierda <b>Listas</b> → mantené apretado <b>Todos los contactos</b> → <b>Exportar</b> → guardalo en Archivos.<br><b>En la PC:</b> entrá a icloud.com/contacts (o contacts.google.com) → seleccioná todos → Exportar vCard.</p><p class="m">El archivo se lee acá mismo, en tu celular o tu PC: no se sube a ningún lado y no se guarda. Solo se guardan los teléfonos que vos confirmes.</p><label class="abtn p" style="display:flex;justify-content:center;width:100%">📇 Elegir archivo de contactos (.vcf)<input id="ctf" type="file" accept=".vcf,text/vcard,text/x-vcard" hidden></label></div>';return h+'</div>'}
+var R=ctMatches(),n=0;h+='<div class="card row sp" style="gap:8px"><span>'+CTX.list.length+' contactos leídos</span><label class="m" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ctonly"'+(CTX.onlyNo?' checked':'')+'> Solo clientes sin teléfono</label></div>';
+h+='<p class="m">Revisá cada coincidencia. Las que estén tildadas se guardan cuando toques "Guardar teléfonos".</p>';
+R.forEach(function(r){var c=r.c,cur=CTX.sel[c.id];if(cur===undefined){cur=r.op.length&&r.op[0].s>=.8&&(!r.op[1]||r.op[0].s-r.op[1].s>=.15)?r.op[0].i+"|0":"";CTX.sel[c.id]=cur}if(cur)n++;
+ var opts='<option value="">— No guardar —</option>';r.op.forEach(function(o){var k=CTX.list[o.i];k.tel.forEach(function(t,j){var v=o.i+"|"+j;opts+='<option value="'+v+'"'+(cur===v?' selected':'')+'>'+esc(k.name)+' · '+esc(t)+'</option>'})});
+ h+='<div class="card" style="'+(cur?'border-left:4px solid var(--ok)':(r.op.length?'border-left:4px solid var(--warn,#e08a00)':''))+'"><div class="row sp"><b>'+esc(c.name)+'</b><span class="m">'+esc(c.zone||"")+(c.phone?' · tiene '+esc(c.phone):'')+'</span></div>'+(r.op.length?'<select class="ctsel" data-id="'+c.id+'" style="width:100%;margin-top:6px" aria-label="Contacto de '+esc(c.name)+'">'+opts+'</select>':'<div class="m" style="margin-top:4px">No encontré un contacto parecido.</div>')+'</div>'});
+h+='<button class="p" data-a="ctsave" style="width:100%;margin-top:10px;position:sticky;bottom:8px">Guardar teléfonos ('+n+')</button>';return h+'</div>'}
+function ctSave(){var n=0;Object.keys(CTX.sel).forEach(function(cid){var v=CTX.sel[cid];if(!v)return;var p=v.split("|"),k=CTX.list[+p[0]],t=k&&k.tel[+p[1]];if(!t)return;db.collection("clients").doc(cid).update({phone:t}).catch(fail);var c=C.filter(function(x){return x.id===cid})[0];if(c)c.phone=t;n++});
+CTX=null;pgClose();render();toast(n?n+" teléfono"+(n>1?"s":"")+" guardado"+(n>1?"s":""):"No se guardó nada")}
+document.addEventListener("change",function(e){var t=e.target;if(!t)return;
+if(t.id==="ctf"&&t.files&&t.files[0]){var f=t.files[0],r=new FileReader();r.onload=function(){var L=ctParse(r.result);if(!L.length){toast("No encontré contactos con teléfono en ese archivo");return}CTX.list=L;CTX.sel={};pgOpen(ctHtml())};r.readAsText(f);return}
+if(t.id==="ctonly"&&CTX){CTX.onlyNo=t.checked;pgOpen(ctHtml(),true);return}
+if(t.classList&&t.classList.contains("ctsel")&&CTX){CTX.sel[t.dataset.id]=t.value;var b=document.querySelector('[data-a="ctsave"]');var n=Object.keys(CTX.sel).filter(function(k){return CTX.sel[k]}).length;if(b)b.textContent="Guardar teléfonos ("+n+")";var cd=t.closest(".card");if(cd)cd.style.borderLeft=t.value?"4px solid var(--ok)":"4px solid var(--warn,#e08a00)"}});
+
 function vClientes(){var h='<h2 style="margin:0 0 8px">Clientes'+(CZ?' · '+esc(CZ):'')+' <span class="m" id="ccnt"></span></h2>';
 h+='<div class="osrch"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input id="cq" type="search" placeholder="Buscá por nombre, zona o teléfono" value="'+esc(cq)+'" autocomplete="off"></div>';
-h+='<div class="chips" style="margin:8px 0"><button class="chip'+(CF==="deuda"?' on':'')+'" data-a="cf" data-k="deuda">Con deuda</button><button class="chip'+(CF==="favor"?' on':'')+'" data-a="cf" data-k="favor">Saldo a favor</button></div>';
+h+='<div class="chips" style="margin:8px 0"><button class="chip'+(CF==="deuda"?' on':'')+'" data-a="cf" data-k="deuda">Con deuda</button><button class="chip'+(CF==="favor"?' on':'')+'" data-a="cf" data-k="favor">Saldo a favor</button><button class="chip" data-a="ctopen">📇 Conciliar con mis contactos</button></div>';
 return h+'<div id="clist">'+cList()+'</div>'}
 var CZ="",CF="",CCN=0;
 function cList(){var q=nrm(cq).trim(),last={};V.forEach(function(s){if(s.canceled)return;var k=s.cid||s.client;if(!last[k]||s.ts>last[k].ts)last[k]=s});
@@ -1840,7 +1866,7 @@ if(back){db.collection("orders").add({ticket:sl.num||nextTicket(),client:sl.clie
 if(sl.cid)db.collection("visits").doc(sl.cid).set({day:today(),ts:Date.now(),order:true}).catch(fail)}
 sheetClose();toast(back?"Venta anulada: volvió a Pedidos":"Venta anulada")}
 function pgOpen(h,keep){document.body.classList.add("pgo");var p=$("pg");p.innerHTML=h;p.classList.add("open");if(!keep)p.scrollTop=0;document.body.style.overflow="hidden"}
-function pgClose(){PPX=null;document.body.classList.remove("pgo");var p=$("pg");p.classList.remove("open");p.innerHTML="";document.body.style.overflow="";DR=null}
+function pgClose(){PPX=null;CTX=null;document.body.classList.remove("pgo");var p=$("pg");p.classList.remove("open");p.innerHTML="";document.body.style.overflow="";DR=null}
 function clientOpts(sel){var h='<option value="">Elegí un cliente</option>';
 C.slice().sort(function(a,b){return a.name.localeCompare(b.name,"es")}).forEach(function(c){h+='<option value="'+c.id+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+' — '+esc(c.zone||"Sin zona")+'</option>'});return h}
 function devTot(L){var t=0;(L||[]).forEach(function(i){t+=i.qty*(i.price||0)});return t}
@@ -2008,7 +2034,7 @@ document.addEventListener("click",function(e){
 var b=e.target.closest("[data-a],[data-t]");if(!b)return;if(!db&&b.dataset.a&&b.dataset.a!=="close")return;
 var sbx={pedidos:"nzs",clientes:"ncs"}[b.dataset.t];if(sbx&&!b.dataset.a&&b.closest("#drawer")){var sel=$(sbx);if(sel.classList.contains("open")&&tab===b.dataset.t){sel.classList.remove("open");return}sel.classList.add("open")}
 if(b.dataset.t&&!b.dataset.a){if(tab!==b.dataset.t)cq="";tab=b.dataset.t;render();window.scrollTo(0,0);return}
-var a=b.dataset.a,id=b.dataset.id;if(a&&a.indexOf("ln")===0){lnAct(a,b);return}if(a&&a.indexOf("wmch")===0){var wr=wmChAct(a,b);if(wr==="nav")return;if(wr){e&&e.preventDefault&&e.preventDefault();return}}if(a==="cpform"){cpForm();return}if(a&&(a.indexOf("pw")===0||a.indexOf("lk")===0)&&(pwAct(a,b)||lkAct(a,b)))return;if(a&&a.indexOf("mv")===0&&mvAct(a,b))return;if(a&&a.indexOf("pp")===0&&a!=="pp"&&ppAct(a,b))return;if(a==="dtog"){dtogAct(b);return}if(a&&a.indexOf("cp")===0&&cpAct(a,b))return;if(a&&(a.indexOf("rec")===0||a==="cloc")&&recAct(a,b,id))return;
+var a=b.dataset.a,id=b.dataset.id;if(a&&a.indexOf("ln")===0){lnAct(a,b);return}if(a&&a.indexOf("wmch")===0){var wr=wmChAct(a,b);if(wr==="nav")return;if(wr){e&&e.preventDefault&&e.preventDefault();return}}if(a==="ctopen"){ctOpen();return}if(a==="ctsave"&&CTX){ctSave();return}if(a==="cpform"){cpForm();return}if(a&&(a.indexOf("pw")===0||a.indexOf("lk")===0)&&(pwAct(a,b)||lkAct(a,b)))return;if(a&&a.indexOf("mv")===0&&mvAct(a,b))return;if(a&&a.indexOf("pp")===0&&a!=="pp"&&ppAct(a,b))return;if(a==="dtog"){dtogAct(b);return}if(a&&a.indexOf("cp")===0&&cpAct(a,b))return;if(a&&(a.indexOf("rec")===0||a==="cloc")&&recAct(a,b,id))return;
 if(a==="zt"){OZ=b.dataset.z;zf=b.dataset.z;TF=[b.dataset.tw];tab="pedidos";PT="cargados";NZ=true;$("nzs").classList.add("open");render();window.scrollTo(0,0)}else if(a==="tf"){var tz=b.dataset.z;if(!tz)TF=[];else{var ix=TF.indexOf(tz);if(ix>=0)TF.splice(ix,1);else TF.push(tz)}render()}else if(a==="zf"){if(b.closest("#drawer")){OZ=(OZ===b.dataset.z&&zf===b.dataset.z&&tab==="pedidos")?"":b.dataset.z}zf=b.dataset.z;TF=[];tab="pedidos";PT="cargados";NZ=true;$("nzs").classList.add("open");render();window.scrollTo(0,0)}
 else if(a==="pt"){PT=b.dataset.k;render()}
 else if(a==="newo")newOrder(id);

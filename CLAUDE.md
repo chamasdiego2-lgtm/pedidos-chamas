@@ -89,3 +89,8 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
   se crea solo si hace falta).
 - "▶ Enviar en cadena" / "▶ Recordar en cadena" (`wmCh*`): abre WhatsApp cliente por cliente con el mensaje listo;
   Diego toca Enviar en WhatsApp y al volver lo espera el siguiente. No se manda nada automático (reglas de WhatsApp).
+
+## Conciliar clientes con contactos
+- En Clientes, chip "📇 Conciliar con mis contactos" (`ct*`): Diego elige un archivo .vcf exportado de sus contactos;
+  se lee en el dispositivo (no se sube ni se guarda), sugiere el contacto de cada cliente y guarda solo los
+  teléfonos que él confirma (`clients.phone`).
