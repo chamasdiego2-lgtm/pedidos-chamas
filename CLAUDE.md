@@ -82,3 +82,10 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
 - En Pedidos: "🔗 Pedidos por link" para revisar; busca el cliente por link, teléfono o nombre; "Pasar a Pedidos"
   crea el pedido (`src:"link"`), pregunta si sumarlo a uno pendiente.
 - Reglas de Firestore en `firestore.rules` (se pegan a mano en la consola de Firebase).
+
+## Mensajes a clientes (Pedidos → Mensajes)
+- Mensaje semanal (`settings/wmsg`: flavors, limit, hour, tplOrd, tplRem) a los clientes marcados (`clients.wm`);
+  seguimiento en `settings/wmsent`. Variables: {nombre} {sabores} {hora} {firma} {link} (link propio del cliente,
+  se crea solo si hace falta).
+- "▶ Enviar en cadena" / "▶ Recordar en cadena" (`wmCh*`): abre WhatsApp cliente por cliente con el mensaje listo;
+  Diego toca Enviar en WhatsApp y al volver lo espera el siguiente. No se manda nada automático (reglas de WhatsApp).
