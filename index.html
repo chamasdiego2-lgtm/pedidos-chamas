@@ -377,7 +377,7 @@ function mvDate(ts){var d=new Date(ts||0),p=function(i){return i<10?"0"+i:""+i};
 function mvFilter(all){var rg=mvRange(),tab=MVX.tab;return all.filter(function(r){if(tab!=="todo"&&r.g!==tab)return false;if(!(r.ts>=rg[0]&&r.ts<rg[1]))return false;if(MVX.pay&&r.p!==MVX.pay)return false;if(MVX.tipo&&r.t!==MVX.tipo)return false;return true})}
 function vMov(){var all=mvRows(),tab=MVX.tab,isS=tab==="stock";
 var base=all.filter(function(r){return tab==="todo"||r.g===tab}),tipos={};base.forEach(function(r){tipos[r.t]=1});if(MVX.tipo&&!tipos[MVX.tipo])MVX.tipo="";
-var L=mvFilter(all).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+var L=mvFilter(all).sort(function(a,b){return (a.ts||0)-(b.ts||0)});
 /* saldo acumulado: solo en Plata, sobre todos los movimientos de plata (desde el saldo inicial) */
 var sal={};if(tab==="plata"){var c=cajaCfg(),run=0;["Efectivo","Transferencia"].forEach(function(k){if(!MVX.pay||MVX.pay===k)run+=+c[k]||0});
  all.filter(function(r){return r.g==="plata"&&(!MVX.pay||r.p===MVX.pay)}).sort(function(a,b){return (a.ts||0)-(b.ts||0)}).forEach(function(r){run+=r.e-r.s;r.sal=run})}
@@ -396,14 +396,16 @@ if(isS)h+='<p class="m" style="font-size:.8rem">Entradas por remitos de compra y
 h+='<button class="s" data-a="mvcsv" style="width:100%;margin:6px 0">⬇ Descargar para Excel</button>';
 if(!L.length)return h+'<p class="m">No hay movimientos con estos filtros.</p>';
 h+='<button class="s" data-a="mvdet" style="width:100%;margin:0 0 6px">'+(MVX.det?'Ver menos detalles':'Ver más detalles')+'</button>';
+if(L.length>MVX.lim)h+='<button class="s" data-a="mvmore" style="width:100%;margin:0 0 6px">↑ Ver anteriores ('+(L.length-MVX.lim)+')</button>';
+h+='<p class="m" style="font-size:.75rem;margin:0 0 4px">Del más viejo (arriba) al más nuevo (abajo).</p>';
 if(!MVX.det){h+='<table class="mvs"><thead><tr><th>Fecha</th><th>Detalle</th><th class="n">Entra</th><th class="n">Sale</th></tr></thead><tbody>';
-L.slice(0,MVX.lim).forEach(function(r){h+='<tr><td class="nw">'+mvDate(r.ts).slice(0,5)+'</td><td><div class="mvd">'+esc(r.d)+'</div></td><td class="n pos">'+f(r.e,r.u)+'</td><td class="n neg">'+f(r.s,r.u)+'</td></tr>'});
+L.slice(-MVX.lim).forEach(function(r){h+='<tr><td class="nw">'+mvDate(r.ts).slice(0,5)+'</td><td><div class="mvd">'+esc(r.d)+'</div></td><td class="n pos">'+f(r.e,r.u)+'</td><td class="n neg">'+f(r.s,r.u)+'</td></tr>'});
 h+='</tbody></table>'}else{
 h+='<div class="mvl">';
-L.slice(0,MVX.lim).forEach(function(r){var v=r.e?r.e:r.s,pos=!!r.e,amt=r.u?((pos?"+":"−")+v+" u"):((pos?"+ ":"− ")+money(v));
+L.slice(-MVX.lim).forEach(function(r){var v=r.e?r.e:r.s,pos=!!r.e,amt=r.u?((pos?"+":"−")+v+" u"):((pos?"+ ":"− ")+money(v));
 h+='<div class="mvr"><div class="mv1"><span class="mvd">'+esc(r.d)+'</span><b class="'+(pos?'pos':'neg')+'">'+amt+'</b></div><div class="mv2"><span>'+mvDate(r.ts).slice(0,5)+' '+mvDate(r.ts).slice(9)+' · '+esc(r.t)+(r.p&&!isS?' · '+esc(r.p):'')+'</span>'+(tab==="plata"&&r.sal!=null?'<span>Saldo '+money(r.sal)+'</span>':'')+'</div></div>'});
 h+='</div>'}
-if(L.length>MVX.lim)h+='<button class="s" data-a="mvmore" style="width:100%;margin-top:8px">Ver más ('+(L.length-MVX.lim)+' restantes)</button>';
+
 return h}
 function mvCsv(){var L=mvFilter(mvRows()).sort(function(a,b){return (a.ts||0)-(b.ts||0)}),q=function(v){v=String(v==null?"":v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 var lines=["Fecha;Tipo;Detalle;Forma de pago;Entrada;Salida;Unidad"];L.forEach(function(r){lines.push([mvDate(r.ts),r.t,r.d,r.p||"",r.e||"",r.s||"",r.u?"unidades":"pesos"].map(q).join(";"))});
