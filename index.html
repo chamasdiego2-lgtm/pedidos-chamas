@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}@media(min-width:760px){.ppg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}.ppmsg{position:sticky;top:0}}
 .ppg .ppmsg{margin-bottom:12px}
+.mvt{border-collapse:collapse;font-size:.82rem;min-width:640px;width:100%}.mvt th{position:sticky;top:0;background:var(--bg);text-align:left;padding:8px;border-bottom:2px solid var(--line);z-index:1}.mvt td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.mvt tbody tr:nth-child(even){background:rgba(0,0,0,.025)}.mvt .n{text-align:right;white-space:nowrap}.mvt .nw{white-space:nowrap}.mvt .pos{color:var(--ok)}
 </style></head><body>
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
@@ -153,7 +154,7 @@ main{max-width:1180px;padding:20px 32px}
 <button data-t="productos"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Productos</button>
 <button data-t="proveedor"><svg class="ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Proveedores</button>
 <div class="ngrp">Mi plata · finanzas</div>
-<button data-t="caja"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>Caja</button>
+<button data-t="caja"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>Caja</button><button data-t="movimientos"><svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 5 4.5 6.5 3 8"/><polyline points="3 11 4.5 12.5 3 14"/></svg>Movimientos</button>
 <button data-t="flujo"><svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Próximas 4 semanas</button>
 <button data-t="mp"><svg class="ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="bmp" class="dbadge" hidden>0</span>Conciliación MP</button>
 <button data-t="cuentas"><svg class="ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Deudas con proveedores</button>
@@ -351,6 +352,60 @@ if(t.classList.contains("ppq")){r.qo=t.value===""?null:Math.max(0,Math.round(+t.
 if(t.classList.contains("pppr")){r.pr=t.value===""?null:Math.max(0,+t.value||0);ppTotals();return}
 if(t.classList.contains("ppbx")){r.bx=t.value;ppTotals();var q=ppQty(r),qi=document.querySelector('.ppq[data-id="'+r.id+'"]');if(qi&&q!=null&&r.qo==null)qi.value=q;return}});
 document.addEventListener("change",function(e){var t=e.target;if(!PPX||!t||!t.classList)return;if(t.classList.contains("ppq")||t.classList.contains("ppbx")||t.classList.contains("pppr"))ppRedraw()});
+
+/* ===== Movimientos: planilla de entradas y salidas ===== */
+var MVX={tab:"plata",per:"mes",d1:"",d2:"",pay:"",tipo:"",lim:300};
+function mvRows(){var R=[],pd=function(i){return i<10?"0"+i:""+i};
+V.forEach(function(s){if(s.canceled)return;var tk=(s.num||s.ticket)?" #"+pad(s.num||s.ticket):"";
+ if(s.pay!=="Cuenta corriente")R.push({g:"plata",ts:s.ts,t:"Venta",d:"Venta"+tk+" · "+(s.client||""),p:s.pay||"Efectivo",e:cashIn(s),s:0});
+ (s.items||[]).forEach(function(i){R.push({g:"stock",ts:s.ts,t:"Salida (venta)",d:(i.name||"")+" · venta"+tk+" · "+(s.client||""),p:"",e:0,s:+i.qty||0,u:1})})});
+M.forEach(function(m){var cl=m.kind==="cliente",an=/^Anulaci/.test(m.concept||"");
+ if(m.type==="pago"&&!m.adj&&!an)R.push({g:"plata",ts:m.ts,t:cl?"Cobro a cliente":"Pago a proveedor",d:(m.name||"")+(m.concept&&m.concept!=="Pago"?" · "+m.concept:""),p:m.pay||"Efectivo",e:cl?m.amount:0,s:cl?0:m.amount});
+ R.push({g:"cc",ts:m.ts,t:(cl?"Cliente":"Proveedor")+" · "+(m.type==="pago"?"pago":"cargo")+(m.adj?" (corrección)":""),d:(m.name||"")+(m.concept?" · "+m.concept:""),p:m.type==="pago"?(m.adj?"":m.pay||"Efectivo"):"Cuenta corriente",e:m.type==="cargo"?m.amount:0,s:m.type==="pago"?m.amount:0,cc:1})});
+X.forEach(function(x){R.push({g:"plata",ts:x.ts,t:x.kind==="personal"?"Gasto personal / retiro":"Gasto del negocio",d:(x.cat?x.cat+" · ":"")+(x.concept||""),p:x.pay||"Efectivo",e:0,s:+x.amount||0})});
+IN.forEach(function(i){R.push({g:"plata",ts:i.ts,t:"Ingreso de plata",d:i.concept||"",p:i.pay||"Efectivo",e:+i.amount||0,s:0})});
+CJ.forEach(function(c){if(c.adj&&c.diff)R.push({g:"plata",ts:c.ts,t:"Ajuste de caja",d:c.note||"Corrección de saldo",p:c.pay||"Efectivo",e:c.diff>0?c.diff:0,s:c.diff<0?-c.diff:0})});
+(MPX||[]).forEach(function(m){if(m.status!=="approved"&&m.status!=="authorized")return;var dn=m.done?("clasificado"+(m.done==="ignorado"?": ignorado":"")):"sin clasificar";
+ R.push({g:"mp",ts:m.ts,t:m.dir==="in"?"MP · entrada":"MP · salida",d:(m.who||m.desc||m.sdesc||"Mercado Pago")+" ("+dn+")",p:"Mercado Pago",e:m.dir==="in"?(+m.amount||0):0,s:m.dir==="in"?0:(+m.amount||0)})});
+(RM||[]).forEach(function(r){(r.items||[]).forEach(function(i){R.push({g:"stock",ts:r.ts,t:"Entrada (compra)",d:(i.name||"")+" · remito "+(r.supplier||""),p:"",e:+i.qty||0,s:0,u:1})})});
+return R}
+function mvRange(){var n=new Date(),s0=function(d){d.setHours(0,0,0,0);return d.getTime()},a=0,b=Infinity;
+if(MVX.per==="hoy")a=s0(new Date());else if(MVX.per==="7d")a=s0(new Date(Date.now()-6*864e5));else if(MVX.per==="mes")a=new Date(n.getFullYear(),n.getMonth(),1).getTime();
+else if(MVX.per==="mesp"){a=new Date(n.getFullYear(),n.getMonth()-1,1).getTime();b=new Date(n.getFullYear(),n.getMonth(),1).getTime()}
+else if(MVX.per==="rango"){if(MVX.d1)a=new Date(MVX.d1+"T00:00:00").getTime();if(MVX.d2)b=new Date(MVX.d2+"T00:00:00").getTime()+864e5}return [a,b]}
+function mvDate(ts){var d=new Date(ts||0),p=function(i){return i<10?"0"+i:""+i};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2)+" "+p(d.getHours())+":"+p(d.getMinutes())}
+function mvFilter(all){var rg=mvRange(),tab=MVX.tab;return all.filter(function(r){if(tab!=="todo"&&r.g!==tab)return false;if(!(r.ts>=rg[0]&&r.ts<rg[1]))return false;if(MVX.pay&&r.p!==MVX.pay)return false;if(MVX.tipo&&r.t!==MVX.tipo)return false;return true})}
+function vMov(){var all=mvRows(),tab=MVX.tab,isS=tab==="stock";
+var base=all.filter(function(r){return tab==="todo"||r.g===tab}),tipos={};base.forEach(function(r){tipos[r.t]=1});if(MVX.tipo&&!tipos[MVX.tipo])MVX.tipo="";
+var L=mvFilter(all).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+/* saldo acumulado: solo en Plata, sobre todos los movimientos de plata (desde el saldo inicial) */
+var sal={};if(tab==="plata"){var c=cajaCfg(),run=0;["Efectivo","Transferencia"].forEach(function(k){if(!MVX.pay||MVX.pay===k)run+=+c[k]||0});
+ all.filter(function(r){return r.g==="plata"&&(!MVX.pay||r.p===MVX.pay)}).sort(function(a,b){return (a.ts||0)-(b.ts||0)}).forEach(function(r){run+=r.e-r.s;r.sal=run})}
+var te=0,ts=0;L.forEach(function(r){if(isS||!r.u){te+=r.e;ts+=r.s}});
+var f=function(v,u){return u?(v?v+" u":""):(v?money(v):"")};
+var h='<h2>Movimientos</h2><p class="m">Todas las entradas y salidas, como una planilla. Elegí qué ver y el período.</p>';
+h+='<div class="chips">'+[["plata","Plata"],["cc","Cuentas corrientes"],["mp","Mercado Pago"],["stock","Stock"],["todo","Todo"]].map(function(x){return '<button class="chip'+(tab===x[0]?' on':'')+'" data-a="mvtab" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+h+='<div class="chips">'+[["hoy","Hoy"],["7d","7 días"],["mes","Este mes"],["mesp","Mes pasado"],["todo","Todo"],["rango","Entre fechas"]].map(function(x){return '<button class="chip'+(MVX.per===x[0]?' on':'')+'" data-a="mvper" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+if(MVX.per==="rango")h+='<div class="row" style="gap:8px;margin:6px 0"><label class="m">Desde <input type="date" id="mvd1" value="'+esc(MVX.d1)+'"></label><label class="m">Hasta <input type="date" id="mvd2" value="'+esc(MVX.d2)+'"></label></div>';
+h+='<div class="row" style="gap:8px;margin:6px 0;flex-wrap:nowrap">'+(isS?'':'<select id="mvpay" style="flex:1" aria-label="Forma de pago"><option value="">Todas las formas de pago</option>'+["Efectivo","Transferencia","Cuenta corriente","Mercado Pago"].map(function(p){return '<option'+(MVX.pay===p?' selected':'')+'>'+p+'</option>'}).join('')+'</select>')+'<select id="mvtipo" style="flex:1" aria-label="Tipo"><option value="">Todos los tipos</option>'+Object.keys(tipos).sort().map(function(t){return '<option'+(MVX.tipo===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></div>';
+var lE=tab==="cc"?"Cargos":"Entradas",lS=tab==="cc"?"Pagos":"Salidas";
+h+='<div class="card row sp" style="gap:8px;flex-wrap:wrap"><span><span class="m">'+lE+'</span><br><b style="color:var(--ok)">'+f(te,isS)+'</b></span><span><span class="m">'+lS+'</span><br><b class="neg">'+f(ts,isS)+'</b></span><span><span class="m">'+(tab==="cc"?"Diferencia":"Neto")+'</span><br><b>'+(isS?(te-ts)+" u":money(te-ts))+'</b></span><span class="m" style="align-self:center">'+L.length+' movimiento'+(L.length!==1?'s':'')+'</span></div>';
+if(tab==="todo")h+='<p class="m" style="font-size:.8rem">En "Todo" los totales suman solo plata y cuentas corrientes; el stock va en unidades y no se suma. Ojo: un cobro por Mercado Pago puede aparecer dos veces (en MP y como cobro).</p>';
+if(tab==="mp")h+='<p class="m" style="font-size:.8rem">Son los movimientos de tu cuenta de Mercado Pago. Los que ya clasificaste también aparecen en Plata (como cobro, gasto, etc.).</p>';
+if(isS)h+='<p class="m" style="font-size:.8rem">Entradas por remitos de compra y salidas por ventas. Los cambios de stock que hacés a mano no quedan registrados, así que no aparecen acá.</p>';
+h+='<button class="s" data-a="mvcsv" style="width:100%;margin:6px 0">⬇ Descargar para Excel</button>';
+if(!L.length)return h+'<p class="m">No hay movimientos con estos filtros.</p>';
+h+='<div style="overflow:auto;-webkit-overflow-scrolling:touch;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff)"><table class="mvt"><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th>'+(isS?'':'<th>Pago</th>')+'<th class="n">'+lE.replace("s","").replace("Cargo","Cargo")+'</th><th class="n">'+lS.replace(/s$/,"")+'</th>'+(tab==="plata"?'<th class="n">Saldo</th>':'')+'</tr></thead><tbody>';
+L.slice(0,MVX.lim).forEach(function(r){h+='<tr><td class="nw">'+mvDate(r.ts)+'</td><td class="nw">'+esc(r.t)+'</td><td>'+esc(r.d)+'</td>'+(isS?'':'<td class="nw">'+esc(r.p||"")+'</td>')+'<td class="n pos">'+f(r.e,r.u)+'</td><td class="n neg">'+f(r.s,r.u)+'</td>'+(tab==="plata"?'<td class="n">'+(r.sal!=null?money(r.sal):"")+'</td>':'')+'</tr>'});
+h+='</tbody></table></div>';
+if(L.length>MVX.lim)h+='<button class="s" data-a="mvmore" style="width:100%;margin-top:8px">Ver más ('+(L.length-MVX.lim)+' restantes)</button>';
+return h}
+function mvCsv(){var L=mvFilter(mvRows()).sort(function(a,b){return (a.ts||0)-(b.ts||0)}),q=function(v){v=String(v==null?"":v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+var lines=["Fecha;Tipo;Detalle;Forma de pago;Entrada;Salida;Unidad"];L.forEach(function(r){lines.push([mvDate(r.ts),r.t,r.d,r.p||"",r.e||"",r.s||"",r.u?"unidades":"pesos"].map(q).join(";"))});
+var blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});saveFile("movimientos-"+MVX.tab+".csv",blob);toast("Planilla descargada")}
+function mvAct(a,b){if(a==="mvtab"){MVX.tab=b.dataset.k;MVX.tipo="";MVX.lim=300;if(MVX.tab==="stock")MVX.pay="";render();return true}
+if(a==="mvper"){MVX.per=b.dataset.k;MVX.lim=300;render();return true}if(a==="mvmore"){MVX.lim+=300;render();return true}if(a==="mvcsv"){mvCsv();return true}return false}
+document.addEventListener("change",function(e){var t=e.target;if(!t)return;if(t.id==="mvpay"){MVX.pay=t.value;render()}else if(t.id==="mvtipo"){MVX.tipo=t.value;render()}else if(t.id==="mvd1"){MVX.d1=t.value;render()}else if(t.id==="mvd2"){MVX.d2=t.value;render()}});
 
 function vPedidos(){
 var list=O.filter(function(o){return (!zf||o.zone===zf)&&tok(oTown(o))}).sort(function(a,b){return (a.status==="entregado")-(b.status==="entregado")||(b.ts||0)-(a.ts||0)});
@@ -1095,7 +1150,7 @@ function navTrack(){var k=tab+"|"+PT;if(NK===null){NK=k;return}if(k===NK)return;
 function goBack(){if($("pg")&&$("pg").classList.contains("open")){pgClose();return}if($("dlg")&&$("dlg").classList.contains("open")){sheetClose();return}var p=NAV.pop();if(p){var q=p.split("|");tab=q[0];PT=q[1]||"cargados";NSKIP=true;cq="";render();window.scrollTo(0,0);return}if(tab!=="inicio"){tab="inicio";PT="cargados";NSKIP=true;render();return}toast("Ya estás en el inicio")}
 function render(){
 var a=document.activeElement;if(a&&a.id==="cq")return;if(a&&(a.id==="wmf"||a.id==="wml"||a.id==="wmh"||a.id==="wmt"||a.id==="wmr"))return;if(a&&a.id&&(a.tagName==="INPUT")&&tab!=="pedidos"&&tab!=="proveedor")return;
-navTrack();$("view").innerHTML=({inicio:vInicio,pedidos:vPedidos,proveedor:vProv,clientes:vClientes,cuentas:vCuentas,ventas:vVentas,estadisticas:vEstad,caja:function(){return vFin("caja")},mp:vMp,resultados:vRes,flujo:vFlujo,recorridos:vRec,presupuesto:vPres,deudas:vDeudas,vehiculo:vVeh,ganancias:vGan,resumen:vSem,productos:vProd,catalogo:vCat,config:vConfig})[tab]();if(tab==="recorridos")setTimeout(recMap,0);
+navTrack();$("view").innerHTML=({inicio:vInicio,pedidos:vPedidos,proveedor:vProv,clientes:vClientes,cuentas:vCuentas,ventas:vVentas,estadisticas:vEstad,caja:function(){return vFin("caja")},mp:vMp,movimientos:vMov,resultados:vRes,flujo:vFlujo,recorridos:vRec,presupuesto:vPres,deudas:vDeudas,vehiculo:vVeh,ganancias:vGan,resumen:vSem,productos:vProd,catalogo:vCat,config:vConfig})[tab]();if(tab==="recorridos")setTimeout(recMap,0);
 if(tab==="clientes"||tab==="cuentas"||(tab==="pedidos"&&PT==="cargados"))applyQ();if(tab==="productos"&&PQ.trim())filterRows($("view"),PQ);
 Array.prototype.forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t===tab)});navZones();var cc0=$("ccnt");if(cc0&&tab==="clientes")cc0.textContent="("+CCN+")";chrome()}
 function navZones(){var el=$("nzs");if(!el)return;var pc={},tot=0;O.forEach(function(o){if(o.status!=="entregado"){var k=o.zone||"Sin zona";pc[k]=(pc[k]||0)+1;tot++}});var zs=zones();Object.keys(pc).forEach(function(k){if(zs.indexOf(k)<0)zs.push(k)});
@@ -1867,7 +1922,7 @@ document.addEventListener("click",function(e){
 var b=e.target.closest("[data-a],[data-t]");if(!b)return;if(!db&&b.dataset.a&&b.dataset.a!=="close")return;
 var sbx={pedidos:"nzs",clientes:"ncs"}[b.dataset.t];if(sbx&&!b.dataset.a&&b.closest("#drawer")){var sel=$(sbx);if(sel.classList.contains("open")&&tab===b.dataset.t){sel.classList.remove("open");return}sel.classList.add("open")}
 if(b.dataset.t&&!b.dataset.a){if(tab!==b.dataset.t)cq="";tab=b.dataset.t;render();window.scrollTo(0,0);return}
-var a=b.dataset.a,id=b.dataset.id;if(a&&a.indexOf("ln")===0){lnAct(a,b);return}if(a==="cpform"){cpForm();return}if(a&&a.indexOf("pp")===0&&a!=="pp"&&ppAct(a,b))return;if(a==="dtog"){dtogAct(b);return}if(a&&a.indexOf("cp")===0&&cpAct(a,b))return;if(a&&(a.indexOf("rec")===0||a==="cloc")&&recAct(a,b,id))return;
+var a=b.dataset.a,id=b.dataset.id;if(a&&a.indexOf("ln")===0){lnAct(a,b);return}if(a==="cpform"){cpForm();return}if(a&&a.indexOf("mv")===0&&mvAct(a,b))return;if(a&&a.indexOf("pp")===0&&a!=="pp"&&ppAct(a,b))return;if(a==="dtog"){dtogAct(b);return}if(a&&a.indexOf("cp")===0&&cpAct(a,b))return;if(a&&(a.indexOf("rec")===0||a==="cloc")&&recAct(a,b,id))return;
 if(a==="zt"){OZ=b.dataset.z;zf=b.dataset.z;TF=[b.dataset.tw];tab="pedidos";PT="cargados";NZ=true;$("nzs").classList.add("open");render();window.scrollTo(0,0)}else if(a==="tf"){var tz=b.dataset.z;if(!tz)TF=[];else{var ix=TF.indexOf(tz);if(ix>=0)TF.splice(ix,1);else TF.push(tz)}render()}else if(a==="zf"){if(b.closest("#drawer")){OZ=(OZ===b.dataset.z&&zf===b.dataset.z&&tab==="pedidos")?"":b.dataset.z}zf=b.dataset.z;TF=[];tab="pedidos";PT="cargados";NZ=true;$("nzs").classList.add("open");render();window.scrollTo(0,0)}
 else if(a==="pt"){PT=b.dataset.k;render()}
 else if(a==="newo")newOrder(id);

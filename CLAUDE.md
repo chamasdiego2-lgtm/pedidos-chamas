@@ -66,3 +66,9 @@ su iPhone, agregada a la pantalla de inicio. No tiene PC.
 - Precio = último precio que pagó ese cliente (ventas); si nunca lo compró, el normal.
 - Nombres aprendidos en `settings/alias` (`m: {texto: pid}`); se ven y borran en "Nombres guardados".
 - Si el cliente tiene pedido pendiente, pregunta si sumarlo o crear uno nuevo. Nada se guarda hasta tocar Guardar.
+
+## Movimientos
+- Sección "Movimientos" (en Mi plata, funciones `mv*`): planilla con pestañas Plata, Cuentas corrientes, Mercado Pago,
+  Stock y Todo; filtros por período, forma de pago y tipo; botón "Descargar para Excel" (CSV con `;`).
+- Plata usa las mismas reglas que `cajaAll()` (el saldo final de la planilla coincide con la caja).
+- Stock: entradas por remitos y salidas por ventas (los cambios de stock a mano no se registran).
