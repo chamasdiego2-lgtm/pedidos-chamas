@@ -1,0 +1,27 @@
+name: Borrar movimientos
+# Solo a mano: borra movimientos de cuenta (movs) por id (separados por coma).
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Ids de movimientos, separados por coma"
+        required: true
+permissions:
+  contents: read
+jobs:
+  borrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: sync
+        run: npm install --no-audit --no-fund --silent
+      - name: Borrar
+        run: node sync/borrar-movs.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          IDS: ${{ github.event.inputs.ids }}
