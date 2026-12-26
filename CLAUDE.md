@@ -85,7 +85,7 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
 
 ## Mensajes a clientes (Pedidos → Mensajes)
 - Mensaje semanal (`settings/wmsg`: flavors, limit, hour, tplOrd, tplRem) a los clientes marcados (`clients.wm`);
-  seguimiento en `settings/wmsent`. Variables: {nombre} (solo el nombre de pila: `clients.saludo` o se deduce con `wmSal`; se revisa en "👋 Revisar cómo saludo") {sabores} {hora} {firma} {link} (link propio del cliente,
+  seguimiento en `settings/wmsent`. Variables: {nombre} (solo el nombre de pila: `clients.saludo` o se deduce con `wmSal`; se revisa en "👋 Revisar cómo saludo"; nombres largos se acortan con `WMNICK`, ej. Carolina→Caro) {sabores} {hora} {firma} {link} (link propio del cliente,
   se crea solo si hace falta).
 - "▶ Enviar en cadena" / "▶ Recordar en cadena" (`wmCh*`): abre WhatsApp cliente por cliente con el mensaje listo;
   Diego toca Enviar en WhatsApp y al volver lo espera el siguiente. No se manda nada automático (reglas de WhatsApp).
