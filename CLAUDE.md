@@ -95,3 +95,11 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
   se lee en el dispositivo (no se sube ni se guarda), sugiere el contacto de cada cliente y guarda solo los
   teléfonos que él confirma (`clients.phone`). Busca también por teléfono; a los clientes con nombre de negocio les guarda
   `clients.saludo` con el nombre de pila del contacto (el que ve en WhatsApp).
+
+## ¿Qué cargo hoy?
+- Sección "🚐 ¿Qué cargo hoy?" (menú y botón en Pedidos, funciones `kg*`): Diego elige una o varias zonas y ve qué productos
+  secos cargar antes de salir a levantar pedidos.
+- Cantidad = promedio vendido por viaje a esa zona (días con ventas en la zona) + 20%, redondeado hacia arriba; nunca menos
+  que los pedidos pendientes de esas zonas. Los productos ocultos del catálogo solo aparecen si tienen stock (hasta el stock).
+- Marcas que necesitan frío (no se cargan): `settings/carga.frio` (por defecto FRULATTI y LA MANCHITA), se cambian en "Elegir qué marcas llevo yo".
+- Las zonas elegidas y los tildes de "cargado" quedan en el dispositivo (localStorage) y los tildes se borran al día siguiente.
