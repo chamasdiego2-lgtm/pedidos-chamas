@@ -36,7 +36,10 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
   nombres ni respuestas de Mercado Pago.
 - Corrida manual con coleccion=mphist (y dias, desde): guarda historial en `mphist`, que la app
   NO muestra ni suma a la caja; sirve solo para analizar (el informe lo exporta).
-- En la app, la sección "Mercado Pago" deja clasificar cada movimiento y "Deshacer" borra lo cargado.
+- **Conciliación apagada en la app (30/12/2026)** a pedido de Diego: marcaba entradas como salidas y reservas como gastos
+  (`mp-sync.mjs` toma como salida todo lo que no tiene a Diego como cobrador). No volver a mostrarla sin arreglar eso.
+  Los datos de `mp` se siguen guardando, sin uso en la app. En Configuración queda "Revisar lo cargado" con "Deshacer".
+- Los gastos por Mercado Pago ahora se cargan a mano, con forma de pago Transferencia. El control se hace con el cierre de reparto.
 
 ## Informe semanal
 - `.github/workflows/informe.yml` (solo manual) exporta toda la base de Firestore cifrada con el
@@ -69,7 +72,7 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
 
 ## Movimientos
 - Es la primera pantalla al abrir la app (y adonde vuelve "atrás"); arriba tiene los botones "− Gasto" y "+ Ingreso".
-- Sección "Movimientos" (en Mi plata, funciones `mv*`): planilla con pestañas Plata, Cuentas corrientes, Mercado Pago,
+- Sección "Movimientos" (en Mi plata, funciones `mv*`): planilla con pestañas Plata, Cuentas corrientes,
   Stock y Todo; filtros por período, forma de pago y tipo; botón "Descargar para Excel" (CSV con `;`).
 - Plata usa las mismas reglas que `cajaAll()` (el saldo final de la planilla coincide con la caja).
 - Stock: entradas por remitos y salidas por ventas (los cambios de stock a mano no se registran).
