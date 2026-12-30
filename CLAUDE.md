@@ -99,7 +99,7 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
 ## ¿Qué cargo hoy?
 - Sección "🚐 ¿Qué cargo hoy?" (menú y botón en Pedidos, funciones `kg*`): Diego elige una o varias zonas y ve qué productos
   secos cargar antes de salir a levantar pedidos.
-- Cantidad = promedio vendido por viaje a esa zona (días con ventas en la zona) + 20%, redondeado hacia arriba; nunca menos
+- Cantidad = promedio vendido por viaje a esa zona (días con ventas en la zona) + 20%, redondeado hacia arriba (mínimo 1 si alguna vez se vendió en esa zona); nunca menos
   que los pedidos pendientes de esas zonas. Los productos ocultos del catálogo solo aparecen si tienen stock (hasta el stock).
 - Marcas que necesitan frío (no se cargan): `settings/carga.frio` (por defecto FRULATTI y LA MANCHITA), se cambian en "Elegir qué marcas llevo yo".
 - Las zonas elegidas y los tildes de "cargado" quedan en el dispositivo (localStorage) y los tildes se borran al día siguiente.
