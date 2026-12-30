@@ -103,3 +103,9 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
   nunca menos que los pedidos pendientes de esas zonas. Los productos ocultos del catálogo (por ejemplo Quento) no aparecen.
 - Marcas que necesitan frío (no se cargan): `settings/carga.frio` (por defecto FRULATTI y LA MANCHITA), se cambian en "Elegir qué marcas llevo yo".
 - Las zonas elegidas y los tildes de "cargado" quedan en el dispositivo (localStorage) y los tildes se borran al día siguiente.
+
+## Cierre de reparto
+- En Caja, botón "🚐 Cierre de reparto" (funciones `cr*`): controla solo el efectivo del reparto (cambio + cobrado − pagado),
+  separado del cierre de caja general, que compara contra TODO el efectivo del negocio (`cajaAll()`).
+- Toma los movimientos del día elegido que no entraron en otro cierre de reparto; los destildados quedan para el próximo.
+- Se guarda en `cierres` con `rep:true`, `ids` (movimientos incluidos), `cambio` y `zonas`. No mueve la plata de la caja.
