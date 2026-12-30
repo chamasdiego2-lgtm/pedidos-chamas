@@ -68,6 +68,7 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
 - Si el cliente tiene pedido pendiente, pregunta si sumarlo o crear uno nuevo. Nada se guarda hasta tocar Guardar.
 
 ## Movimientos
+- Es la primera pantalla al abrir la app (y adonde vuelve "atrás"); arriba tiene los botones "− Gasto" y "+ Ingreso".
 - Sección "Movimientos" (en Mi plata, funciones `mv*`): planilla con pestañas Plata, Cuentas corrientes, Mercado Pago,
   Stock y Todo; filtros por período, forma de pago y tipo; botón "Descargar para Excel" (CSV con `;`).
 - Plata usa las mismas reglas que `cajaAll()` (el saldo final de la planilla coincide con la caja).
