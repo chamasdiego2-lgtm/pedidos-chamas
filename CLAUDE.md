@@ -113,3 +113,4 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
   separado del cierre de caja general, que compara contra TODO el efectivo del negocio (`cajaAll()`).
 - Toma los movimientos del día elegido que no entraron en otro cierre de reparto; los destildados quedan para el próximo.
 - Se guarda en `cierres` con `rep:true`, `ids` (movimientos incluidos), `cambio` y `zonas`. No mueve la plata de la caja.
+- También controla Mercado Pago: `mpExp` (cobrado por transferencia en lo marcado), `mpCnt` (lo que él vio que entró) y `mpDiff`.
