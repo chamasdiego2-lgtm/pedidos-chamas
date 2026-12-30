@@ -114,3 +114,7 @@ su iPhone (agregada a la pantalla de inicio) y también mucho desde la PC: pensa
 - Toma los movimientos del día elegido que no entraron en otro cierre de reparto; los destildados quedan para el próximo.
 - Se guarda en `cierres` con `rep:true`, `ids` (movimientos incluidos), `cambio` y `zonas`. No mueve la plata de la caja.
 - También controla Mercado Pago: `mpExp` (cobrado por transferencia en lo marcado), `mpCnt` (lo que él vio que entró) y `mpDiff`.
+
+## Atajo del widget
+- El widget de iPhone "Carga rápida" (artefacto de Claude) abre la app con `?cargar=ingreso` o `?cargar=gasto`: la función
+  `atajo()` abre ese formulario cuando ya hay sesión. No cambiar esas direcciones sin cambiar el widget.
