@@ -483,12 +483,17 @@ function kgFrio(){var d=ST.filter(function(x){return x.id==="carga"})[0];return 
 function kgBrand(p){return (brandOf(p)||"Sin marca").toUpperCase()}
 function kgSeco(p){return kgFrio().indexOf(kgBrand(p))<0}
 function kgZones(){var n=Z.map(function(z){return z.name}).filter(Boolean);V.forEach(function(s){if(s.zone&&n.indexOf(s.zone)<0)n.push(s.zone)});return n.sort()}
-function kgCalc(zs){var trips={},u={},pend={},first=0;
-V.forEach(function(s){if(s.canceled||zs.indexOf(s.zone)<0)return;var dk=s.zone+"|"+new Date(s.ts).toDateString();trips[s.zone]=trips[s.zone]||{};trips[s.zone][dk]=1;if(!first||s.ts<first)first=s.ts;
-(s.items||[]).forEach(function(i){if(!i.pid)return;u[s.zone+"|"+i.pid]=(u[s.zone+"|"+i.pid]||0)+(+i.qty||0)})});
+function kgWk(ts){var d=new Date(ts);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toDateString()}
+function kgCalc(zs){var W={},first=0,cur=kgWk(Date.now()),pend={};
+V.forEach(function(s){if(s.canceled||zs.indexOf(s.zone)<0)return;var k=kgWk(s.ts);if(k===cur)return;var zw=W[s.zone]=W[s.zone]||{};var w=zw[k]=zw[k]||{};if(!first||s.ts<first)first=s.ts;
+(s.items||[]).forEach(function(i){if(i.pid)w[i.pid]=(w[i.pid]||0)+(+i.qty||0)})});
 O.forEach(function(o){if(o.status==="entregado"||zs.indexOf(o.zone)<0)return;(o.items||[]).forEach(function(i){if(i.pid)pend[i.pid]=(pend[i.pid]||0)+(+i.qty||0)})});
-var nt={};zs.forEach(function(z){nt[z]=Object.keys(trips[z]||{}).length});
-var rows=P.filter(function(p){return kgSeco(p)&&!p.hideCat}).map(function(p){var avg=0;zs.forEach(function(z){if(nt[z])avg+=(u[z+"|"+p.id]||0)/nt[z]});var pe=pend[p.id]||0;var lv=avg>0?Math.max(1,Math.ceil(avg*1.2)):0;lv=Math.max(lv,pe);return {p:p,avg:avg,pe:pe,lv:lv}});
+var nt={};zs.forEach(function(z){nt[z]=Object.keys(W[z]||{}).length});
+var rows=P.filter(function(p){return kgSeco(p)&&!p.hideCat}).map(function(p){var avg=0,good=0;
+zs.forEach(function(z){var ks=Object.keys(W[z]||{});if(!ks.length)return;var a=ks.map(function(k){return W[z][k][p.id]||0});var sum=a.reduce(function(x,y){return x+y},0);if(!sum)return;
+var av=sum/a.length,nz=a.filter(function(x){return x}).sort(function(x,y){return x-y}),med=nz[Math.floor((nz.length-1)/2)],so=a.slice().sort(function(x,y){return x-y}),p75=so[Math.round(.75*(so.length-1))];
+avg+=av;good+=Math.max(1,Math.ceil(av*1.25),med,p75)});
+var pe=pend[p.id]||0;return {p:p,avg:avg,good:good,pe:pe,lv:Math.max(good,pe)}});
 rows.sort(function(a,b){return b.lv-a.lv||b.avg-a.avg||a.p.name.localeCompare(b.p.name)});return {rows:rows,nt:nt,first:first}}
 function kgName(p){return p.name.replace(/^[^-]+ - /,"")}
 function vCarga(){kgLoad();var zs=kgZones();KG.z=KG.z.filter(function(z){return zs.indexOf(z)>=0});
@@ -496,13 +501,13 @@ var h='<h2 style="margin:0 0 4px">🚐 ¿Qué cargo hoy?</h2><p class="m" style=
 if(!KG.z.length)return h+'<div class="card m">Tocá una zona para ver la lista.</div><button class="s" data-a="kgmar" style="width:100%;margin-top:8px">Elegir qué marcas llevo yo</button>';
 var r=kgCalc(KG.z),L=r.rows.filter(function(x){return x.lv>0}),rest=r.rows.filter(function(x){return x.lv<=0});
 var tu=0,tc=0,falta=0;L.forEach(function(x){tu+=x.lv;tc+=x.lv*(x.p.cost||0);if((x.p.stock||0)<x.lv)falta++});var done=L.filter(function(x){return KG.ok[x.p.id]}).length;
-h+='<div class="card" style="margin-bottom:8px"><div class="row sp"><b>Llevá '+tu+' unidades</b><span class="m">'+done+' de '+L.length+' cargados</span></div><div class="m" style="margin-top:4px">'+KG.z.map(function(z){return esc(z)+': '+(r.nt[z]||0)+' viajes'}).join(" · ")+(r.first?' (desde el '+new Date(r.first).toLocaleDateString("es-AR")+')':'')+'</div>'+(falta?'<div class="note" style="margin-top:6px">⚠ '+falta+' producto'+(falta>1?'s':'')+' con menos stock del que conviene llevar</div>':'')+'</div>';
+h+='<div class="card" style="margin-bottom:8px"><div class="row sp"><b>Llevá '+tu+' unidades</b><span class="m">'+done+' de '+L.length+' cargados</span></div><div class="m" style="margin-top:4px">'+KG.z.map(function(z){return esc(z)+': '+(r.nt[z]||0)+' semanas'}).join(" · ")+(r.first?' (desde el '+new Date(r.first).toLocaleDateString("es-AR")+')':'')+'</div>'+(falta?'<div class="note" style="margin-top:6px">⚠ '+falta+' producto'+(falta>1?'s':'')+' con menos stock del que conviene llevar</div>':'')+'</div>';
 if(!L.length)h+='<div class="card m">No hay ventas de productos secos registradas en '+(KG.z.length>1?'esas zonas':'esa zona')+'.</div>';
 var grp={};L.forEach(function(x){var b=kgBrand(x.p);(grp[b]=grp[b]||[]).push(x)});
 Object.keys(grp).forEach(function(b){h+='<div class="m" style="margin:10px 0 4px;font-weight:700">'+esc(b)+'</div>';grp[b].forEach(function(x){var ok=KG.ok[x.p.id],st=x.p.stock||0;
-h+='<button data-a="kgok" data-id="'+x.p.id+'" class="card" style="display:flex;width:100%;text-align:left;align-items:center;gap:10px;margin-bottom:6px;'+(ok?'opacity:.5':'')+'"><span style="font-size:1.3rem;width:26px">'+(ok?'✅':'⬜')+'</span><span style="flex:1"><b>'+esc(kgName(x.p))+'</b><span class="m" style="display:block;font-size:.85rem">Suele vender '+(Math.round(x.avg*10)/10).toString().replace(".",",")+' por viaje'+(x.pe?' · '+x.pe+' en pedidos':'')+' · stock '+st+(st<x.lv?' ⚠':'')+'</span></span><b style="font-size:1.4rem">'+x.lv+'</b></button>'})});
+h+='<button data-a="kgok" data-id="'+x.p.id+'" class="card" style="display:flex;width:100%;text-align:left;align-items:center;gap:10px;margin-bottom:6px;'+(ok?'opacity:.5':'')+'"><span style="font-size:1.3rem;width:26px">'+(ok?'✅':'⬜')+'</span><span style="flex:1"><b>'+esc(kgName(x.p))+'</b><span class="m" style="display:block;font-size:.85rem">Promedio '+(Math.round(x.avg*10)/10).toString().replace(".",",")+' por semana'+(x.pe?' · '+x.pe+' en pedidos':'')+' · stock '+st+(st<x.lv?' ⚠':'')+'</span></span><b style="font-size:1.4rem">'+x.lv+'</b></button>'})});
 if(rest.length){h+='<button class="s" data-a="kgall" style="width:100%;margin-top:8px">'+(KG.all?'Ocultar':'Ver')+' los que nunca vendiste ahí ('+rest.length+')</button>';if(KG.all)h+=rest.map(function(x){return '<div class="row sp m" style="padding:6px 4px;font-size:.9rem"><span>'+esc(kgBrand(x.p)+' · '+kgName(x.p))+'</span><span>stock '+(x.p.stock||0)+'</span></div>'}).join("")}
-h+='<div class="row" style="gap:8px;margin-top:12px"><button class="s" data-a="kgcopy" style="flex:1">Copiar lista</button><button class="s" data-a="kgclr" style="flex:1">Desmarcar todo</button></div><button class="s" data-a="kgmar" style="width:100%;margin-top:8px">Elegir qué marcas llevo yo</button><p class="m" style="font-size:.85rem;margin-top:8px">Cuento cuánto vendés en promedio cada vez que vas a esa zona y le sumo un 20% por las dudas. Lo que vendiste alguna vez ahí, aunque sea poco, te lo pongo igual (mínimo 1). Nunca menos que los pedidos que ya tenés.</p>';
+h+='<div class="row" style="gap:8px;margin-top:12px"><button class="s" data-a="kgcopy" style="flex:1">Copiar lista</button><button class="s" data-a="kgclr" style="flex:1">Desmarcar todo</button></div><button class="s" data-a="kgmar" style="width:100%;margin-top:8px">Elegir qué marcas llevo yo</button><p class="m" style="font-size:.85rem;margin-top:8px">Miro cuánto vendiste de cada producto en esa zona cada semana que fuiste, y te pongo lo de una semana buena (no el promedio), para que no te quedes corto. Lo que vendiste alguna vez ahí te lo pongo igual (mínimo 1). Nunca menos que los pedidos que ya tenés.</p>';
 return h}
 function kgAct(a,b){if(a==="kgz"){kgLoad();var z=b.dataset.z,i=KG.z.indexOf(z);if(i>=0)KG.z.splice(i,1);else KG.z.push(z);KG.ok={};kgSave();render();return true}
 if(a==="kgok"){var id=b.dataset.id;if(KG.ok[id])delete KG.ok[id];else KG.ok[id]=1;kgSave();var y=window.scrollY;render();window.scrollTo(0,y);return true}
